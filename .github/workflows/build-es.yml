@@ -29,6 +29,11 @@ jobs:
         with:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0"
           log-accepted-android-sdk-licenses: false
+      - name: Conservar configuración publicada de la versión original
+        run: |
+          curl -fsSL --retry 3 https://github.com/fangkampanat/google-maps-automotive-patches/releases/download/v0.3.0/patches-0.3.0.mpp -o "$RUNNER_TEMP/upstream.mpp"
+          echo "1cde99e41578d6bd125529f50514df673980e543dc1bf4d985cb0ade8d9df661  $RUNNER_TEMP/upstream.mpp" | sha256sum -c
+          python3 .github/scripts/read_upstream_config.py "$RUNNER_TEMP/upstream.mpp" "$GITHUB_ENV"
       - name: Compilar
         run: |
           bash gradlew --no-daemon --console=plain :patches:generatePatchesList buildAndroid
