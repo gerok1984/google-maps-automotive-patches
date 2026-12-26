@@ -289,14 +289,14 @@ public final class BatteryIcon {
 
     /** Injection point: the row title. */
     public static String getSettingsTitle(Context context) {
-        return UiDensityPatch.isThai(context) ? "ไอคอนแบตเตอรี่" : "Battery icon";
+        return UiDensityPatch.isThai(context) ? "ไอคอนแบตเตอรี่" : AppLanguage.es("Battery icon", "Icono de batería");
     }
 
     /** Injection point: the row subtitle, the current choice. */
     public static String getSettingsSummary(Context context) {
         boolean thai = UiDensityPatch.isThai(context);
         if (!SafeMode.on(context, SafeMode.BATTERY_ICON)) {
-            return (thai ? "ใช้ไอคอนของ Maps ชั่วคราว (เปิดคืนใน " : "Maps' icon for now (back on in ")
+            return (thai ? "ใช้ไอคอนของ Maps ชั่วคราว (เปิดคืนใน " : AppLanguage.es("Maps' icon for now (back on in ", "Icono de Maps temporalmente (reactivar en "))
                     + ReportPatch.reportPlace(context, thai) + ")";
         }
         return choiceLabel(stored(context), thai);
@@ -311,8 +311,8 @@ public final class BatteryIcon {
     }
 
     private static String choiceLabel(String choice, boolean thai) {
-        if (NUMBER.equals(choice)) return thai ? "ตัวเลขในแบตเตอรี่" : "Number in battery";
-        return thai ? "ไอคอนของ Maps" : "Maps' icon";
+        if (NUMBER.equals(choice)) return thai ? "ตัวเลขในแบตเตอรี่" : AppLanguage.es("Number in battery", "Número dentro de la batería");
+        return thai ? "ไอคอนของ Maps" : AppLanguage.es("Maps' icon", "Icono de Maps");
     }
 
     private static void showSettings(Context context, View container) {
@@ -327,7 +327,7 @@ public final class BatteryIcon {
         M3.Builder builder = new M3.Builder(host).setTitle(getSettingsTitle(host));
         // The builder's context and colors (Maps' night or day), so the views match the dialog.
         Settings views = new Settings(host, builder.getContext(), builder.colors(), thai);
-        M3.Dialog dialog = builder.setView(views.root).setPositiveButton(thai ? "ปิดหน้าต่าง" : "Close", null).create();
+        M3.Dialog dialog = builder.setView(views.root).setPositiveButton(thai ? "ปิดหน้าต่าง" : AppLanguage.es("Close", "Cerrar"), null).create();
         views.dialog = dialog;
         dialog.show();
     }
@@ -360,7 +360,7 @@ public final class BatteryIcon {
             root = new ScrollView(themed);
             root.addView(content);
 
-            TextView label = M3.label(themed, colors, thai ? "แบตเมื่อไปถึง" : "Battery on arrival");
+            TextView label = M3.label(themed, colors, thai ? "แบตเมื่อไปถึง" : AppLanguage.es("Battery on arrival", "Batería al llegar"));
             label.setPadding(0, 0, 0, px(8));
             content.addView(label);
             String current = stored(host);
@@ -387,8 +387,8 @@ public final class BatteryIcon {
             caption.setPadding(0, px(4), 0, px(12));
             caption.setText(thai
                     ? "ที่ Maps แสดง % ข้างไอคอนแบต เช่น การ์ดนำทาง ผลค้นหา และจุดชาร์จ Maps จะเริ่มใหม่เมื่อเปลี่ยน"
-                    : "Where Maps shows the percentage beside its battery icon: the guidance card, search results and chargers."
-                    + " Maps restarts for a change.");
+                    : AppLanguage.es("Where Maps shows the percentage beside its battery icon: the guidance card, search results and chargers.", "Donde Maps muestra el porcentaje junto al icono de batería: tarjeta de navegación, resultados de búsqueda y cargadores.")
+                    + AppLanguage.es(" Maps restarts for a change.", " Maps se reinicia al cambiar esta opción."));
             content.addView(caption);
             View divider = M3.divider(themed, colors);
             content.addView(divider, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, px(1))));
@@ -403,7 +403,7 @@ public final class BatteryIcon {
             LinearLayout texts = new LinearLayout(themed);
             texts.setOrientation(LinearLayout.VERTICAL);
             TextView title = M3.text(themed, 18, colors.onSurface, false);
-            title.setText(thai ? "ความเร็วและแบตบนแผนที่" : "Speed and battery on the map");
+            title.setText(thai ? "ความเร็วและแบตบนแผนที่" : AppLanguage.es("Speed and battery on the map", "Velocidad y batería en el mapa"));
             texts.addView(title);
             mapStatus = M3.text(themed, 14, colors.onSurfaceVariant, false);
             mapStatus.setLineSpacing(0, 1.2f);
@@ -467,18 +467,18 @@ public final class BatteryIcon {
             // Where the pill can never show, the row says why and does not switch.
             String unavailable = null;
             if (!SafeMode.on(host, SafeMode.BATTERY_ICON) || !MapChip.installed()) {
-                unavailable = (thai ? "ปิดชั่วคราว (เปิดคืนใน " : "Off for now (back on in ") + ReportPatch.reportPlace(host, thai) + ")";
+                unavailable = (thai ? "ปิดชั่วคราว (เปิดคืนใน " : AppLanguage.es("Off for now (back on in ", "Desactivado temporalmente (reactivar en ")) + ReportPatch.reportPlace(host, thai) + ")";
             } else if (!BydBatteryPatch.isActive()) {
-                unavailable = thai ? "ใช้ได้เมื่อแบตเตอรี่ BYD ทำงาน" : "Needs BYD battery running";
+                unavailable = thai ? "ใช้ได้เมื่อแบตเตอรี่ BYD ทำงาน" : AppLanguage.es("Needs BYD battery running", "Requiere que esté activa la batería BYD");
             }
             mapRow.setEnabled(unavailable == null);
             mapToggle.setEnabled(unavailable == null);
             if (unavailable != null) {
                 mapStatus.setText(unavailable);
             } else if (!on) {
-                mapStatus.setText(thai ? "ปิดอยู่" : "Off");
+                mapStatus.setText(thai ? "ปิดอยู่" : AppLanguage.es("Off", "Desactivado"));
             } else {
-                mapStatus.setText(thai ? "ไม่มีความเร็วตอนเกียร์ P แตะเพื่อเปิดแบต BYD" : "No speed in P. Tap it for BYD battery.");
+                mapStatus.setText(thai ? "ไม่มีความเร็วตอนเกียร์ P แตะเพื่อเปิดแบต BYD" : AppLanguage.es("No speed in P. Tap it for BYD battery.", "Sin velocidad en P. Pulsa para ver la batería BYD."));
             }
             // The corner only while the pill can show.
             placeRow.setVisibility(unavailable == null && on ? View.VISIBLE : View.GONE);
@@ -510,15 +510,15 @@ public final class BatteryIcon {
                 .setTitle(getSettingsTitle(activity))
                 .setMessage(thai
                         ? "Maps จะเริ่มใหม่เพื่อใช้" + label + " การนำทางที่กำลังทำงานจะหยุด"
-                        : "Maps restarts to use " + label + ". Active navigation stops.")
-                .setPositiveButton(thai ? "เริ่มใหม่" : "Restart", (dialog, which) -> {
+                        : AppLanguage.es("Maps restarts to use ", "Maps se reiniciará para usar ") + label + AppLanguage.es(". Active navigation stops.", ". La navegación activa se detendrá."))
+                .setPositiveButton(thai ? "เริ่มใหม่" : AppLanguage.es("Restart", "Reiniciar"), (dialog, which) -> {
                     // commit, not apply: the process exits right after.
                     boolean saved = activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
                             .edit().putString(KEY_STYLE, choice).commit();
                     ReportLog.i(TAG, "Battery icon set to " + choice + " (saved " + saved + "), restarting");
                     Utils.restartApp(activity);
                 })
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
     }
 
@@ -536,9 +536,9 @@ public final class BatteryIcon {
                 .setMessage(thai
                         ? "บันทึกแล้ว จะใช้" + choiceLabel(choice, true) + " เมื่อเปิดไอคอนแบตเตอรี่อีกครั้งใน "
                         + ReportPatch.reportPlace(activity, true)
-                        : "Saved. " + choiceLabel(choice, false) + " is used once Battery icon is switched on again in "
+                        : AppLanguage.es("Saved. ", "Guardado. ") + choiceLabel(choice, false) + AppLanguage.es(" is used once Battery icon is switched on again in ", " se usará cuando vuelvas a activar Icono de batería en ")
                         + ReportPatch.reportPlace(activity, false) + ".")
-                .setPositiveButton(thai ? "ตกลง" : "OK", null)
+                .setPositiveButton(thai ? "ตกลง" : AppLanguage.es("OK", "Aceptar"), null)
                 .show();
     }
 

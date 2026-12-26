@@ -636,8 +636,8 @@ final class MapChip {
             boolean thai = units.thai;
             setContentDescription(now >= 0
                     ? (thai ? "ความเร็ว " + now + " " + units.speed + " แบต " + level + "%"
-                    : "Speed " + now + " " + units.speed + ", battery " + level + "%")
-                    : (thai ? "แบต " + level + "%" : "Battery " + level + "%"));
+                    : AppLanguage.es("Speed ", "Velocidad ") + now + " " + units.speed + AppLanguage.es(", battery ", ", batería ") + level + "%")
+                    : (thai ? "แบต " + level + "%" : AppLanguage.es("Battery ", "Batería ") + level + "%"));
             if (resize) requestLayout();
             invalidate();
         }

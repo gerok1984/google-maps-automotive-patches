@@ -148,7 +148,7 @@ public final class ReportPatch {
             String name = reportName(context);
             if (name != null) return name;
         }
-        return thai ? "การตั้งค่า > รายงานปัญหา" : "Settings > Report a problem";
+        return thai ? "การตั้งค่า > รายงานปัญหา" : AppLanguage.es("Settings > Report a problem", "Ajustes > Informar de un problema");
     }
 
     /** The report screen's label in the manifest, the same as its launcher entry's; null when unreadable. */
@@ -175,15 +175,15 @@ public final class ReportPatch {
             String text = null;
             if (SafeMode.takeClearedByUpdate(context)) {
                 text = thai ? "อัปเดตแล้ว ออกจาก safe mode และเปิดฟีเจอร์เสริมอีกครั้ง"
-                        : "Updated: safe mode ended and the extra features are back on.";
+                        : AppLanguage.es("Updated: safe mode ended and the extra features are back on.", "Actualizado: modo seguro finalizado y funciones adicionales reactivadas.");
             } else if (SafeMode.automatic()) {
                 ReportStore.takeCrashToast(context);
                 ReportNotice.safeMode(context);
                 text = thai ? "อยู่ใน safe mode ฟีเจอร์เสริมปิดอยู่ ดูที่ " + reportPlace(context, true)
-                        : "Safe mode: extra features are off. See " + reportPlace(context, false) + ".";
+                        : AppLanguage.es("Safe mode: extra features are off. See ", "Modo seguro: funciones adicionales desactivadas. Consulta ") + reportPlace(context, false) + ".";
             } else if (ReportStore.takeCrashToast(context)) {
                 text = thai ? "แอปปิดตัวผิดปกติครั้งก่อน ส่งรายงานได้ที่ " + reportPlace(context, true)
-                        : "The app closed unexpectedly last time. Open " + reportPlace(context, false) + " to send a report.";
+                        : AppLanguage.es("The app closed unexpectedly last time. Open ", "La app se cerró inesperadamente la última vez. Abre ") + reportPlace(context, false) + AppLanguage.es(" to send a report.", " para enviar un informe.");
             }
             if (text != null) Toast.makeText(context, text, Toast.LENGTH_LONG).show();
         } catch (Throwable error) {
@@ -195,7 +195,7 @@ public final class ReportPatch {
 
     /** Injection point: the row title. */
     public static String getSettingsTitle(Context context) {
-        return UiDensityPatch.isThai(context) ? "รายงานปัญหา" : "Report a problem";
+        return UiDensityPatch.isThai(context) ? "รายงานปัญหา" : AppLanguage.es("Report a problem", "Informar de un problema");
     }
 
     /** Injection point: the row subtitle. */
@@ -203,17 +203,17 @@ public final class ReportPatch {
         boolean thai = UiDensityPatch.isThai(context);
         try {
             if (ReportStore.pendingCrash(context) != null && configured()) {
-                return thai ? "มี crash ใหม่ · แตะเพื่อส่งรายงาน" : "New crash · tap to send a report";
+                return thai ? "มี crash ใหม่ · แตะเพื่อส่งรายงาน" : AppLanguage.es("New crash · tap to send a report", "Nuevo cierre · pulsa para enviar un informe");
             }
             int off = SafeMode.switchedOff();
-            if (off > 0) return thai ? "ปิดฟีเจอร์อยู่ " + off + " รายการ · แตะเพื่อดู" : off + (off == 1 ? " feature" : " features") + " off · tap to see";
-            if (!configured()) return thai ? "ส่งไม่ได้ใน build นี้ · เปิด/ปิดฟีเจอร์" : "Sending not set up · features on/off";
+            if (off > 0) return thai ? "ปิดฟีเจอร์อยู่ " + off + " รายการ · แตะเพื่อดู" : off + (off == 1 ? AppLanguage.es(" feature", " función") : AppLanguage.es(" features", " funciones")) + AppLanguage.es(" off · tap to see", " desactivadas · pulsa para ver");
+            if (!configured()) return thai ? "ส่งไม่ได้ใน build นี้ · เปิด/ปิดฟีเจอร์" : AppLanguage.es("Sending not set up · features on/off", "Envío sin configurar · activar/desactivar funciones");
             int queued = ReportStore.queuedCount(context);
-            if (queued > 0) return thai ? "รอส่ง " + queued + " รายงาน" : queued + " waiting to send";
+            if (queued > 0) return thai ? "รอส่ง " + queued + " รายงาน" : queued + AppLanguage.es(" waiting to send", " pendientes de enviar");
         } catch (RuntimeException error) {
             ReportLog.w(TAG, "report state unreadable", error);
         }
-        return thai ? "ส่งบันทึก · เปิด/ปิดฟีเจอร์" : "Send logs · features on/off";
+        return thai ? "ส่งบันทึก · เปิด/ปิดฟีเจอร์" : AppLanguage.es("Send logs · features on/off", "Enviar registros · activar/desactivar funciones");
     }
 
     /** Injection point: the row's click action, which opens the report screen. */
@@ -286,39 +286,39 @@ public final class ReportPatch {
         SafeMode.refresh(app);
         if (SafeMode.automatic()) {
             TextView safeMode = views.text(17, views.accent, true);
-            safeMode.setText(thai ? "Safe mode: ฟีเจอร์เสริมปิดอยู่" : "Safe mode: extra features are off");
+            safeMode.setText(thai ? "Safe mode: ฟีเจอร์เสริมปิดอยู่" : AppLanguage.es("Safe mode: extra features are off", "Modo seguro: funciones adicionales desactivadas"));
             safeMode.setPadding(views.px(24), views.px(8), views.px(24), 0);
             content.addView(safeMode);
             SimpleDateFormat local = localFormat(thai);
             content.addView(views.paragraph(thai
                     ? "แอปเด้ง 2 ครั้งภายใน 10 นาที (" + local.format(new Date(SafeMode.automaticSince()))
                     + ") ส่งรายงานด้านล่าง แล้วเปิดฟีเจอร์กลับที่ \"ฟีเจอร์เสริม\""
-                    : "The app crashed twice within 10 minutes (" + local.format(new Date(SafeMode.automaticSince()))
-                    + "). Send a report below, then turn features back on under \"Extra features\"."));
+                    : AppLanguage.es("The app crashed twice within 10 minutes (", "La app se cerró dos veces en 10 minutos (") + local.format(new Date(SafeMode.automaticSince()))
+                    + AppLanguage.es("). Send a report below, then turn features back on under \"Extra features\".", "). Envía un informe a continuación y vuelve a activar las funciones en «Funciones adicionales».")));
             content.addView(views.divider());
         }
         List<ReportStore.Entry> entries = ReportStore.entries(app);
         if (!configured()) {
             content.addView(views.paragraph(thai
                     ? "Build นี้ไม่ได้ตั้งค่าเซิร์ฟเวอร์รายงาน จึงส่งไม่ได้ แจ้งปัญหาที่ GitHub ตามลิงก์ด้านล่างแทน"
-                    : "This build has no report server, so reports cannot be sent. Report the problem on GitHub with the link below."));
+                    : AppLanguage.es("This build has no report server, so reports cannot be sent. Report the problem on GitHub with the link below.", "Esta compilación no tiene servidor de informes. Comunica el problema en GitHub con el enlace siguiente.")));
         } else {
             int queued = 0;
             for (ReportStore.Entry entry : entries) if (ReportStore.QUEUED.equals(entry.state)) queued++;
             boolean full = queued >= ReportStore.MAX_QUEUED;
             boolean crash = ReportStore.pendingCrash(app) != null;
             TextView create = views.action(thai ? "สร้างรายงานใหม่" + (crash ? " (รวม crash ใหม่)" : "")
-                    : "New report" + (crash ? " (with the new crash)" : ""));
+                    : AppLanguage.es("New report", "Nuevo informe") + (crash ? AppLanguage.es(" (with the new crash)", " (con el nuevo cierre)") : ""));
             create.setEnabled(!full);
             create.setAlpha(full ? 0.5f : 1f);
             create.setOnClickListener(view -> startReport(host));
             content.addView(create);
             content.addView(views.paragraph(thai
                     ? "ส่งบันทึกของแอปให้ผู้พัฒนาแพตช์ ดูทั้งหมดได้ก่อนส่ง ลบได้ทุกเมื่อ"
-                    : "Sends the app's logs to the patch developer. You see everything first and can delete it any time."));
+                    : AppLanguage.es("Sends the app's logs to the patch developer. You see everything first and can delete it any time.", "Envía los registros al desarrollador del parche. Podrás revisarlos antes de enviar y eliminarlos en cualquier momento.")));
             if (full) {
                 content.addView(views.paragraph(thai ? "รอส่งครบ " + ReportStore.MAX_QUEUED + " รายงานแล้ว ลบรายงานที่รอส่งก่อน"
-                        : ReportStore.MAX_QUEUED + " reports are waiting already. Delete a waiting one first."));
+                        : ReportStore.MAX_QUEUED + AppLanguage.es(" reports are waiting already. Delete a waiting one first.", " informes ya están pendientes. Elimina uno primero.")));
             }
         }
         for (ReportStore.Entry entry : entries) {
@@ -337,12 +337,12 @@ public final class ReportPatch {
                 // The QR code of this report's conversation page (a GitHub issue for an entry without a token), also
                 // after its status dialog was closed.
                 Button qr = new Button(views.themed, null, android.R.attr.buttonBarButtonStyle);
-                qr.setText(thai ? "แสดง QR" : "QR code");
+                qr.setText(thai ? "แสดง QR" : AppLanguage.es("QR code", "Código QR"));
                 qr.setOnClickListener(view -> showReportQr(host, entry, thai));
                 row.addView(qr, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             }
             Button delete = new Button(views.themed, null, android.R.attr.buttonBarButtonStyle);
-            delete.setText(thai ? "ลบ" : "Delete");
+            delete.setText(thai ? "ลบ" : AppLanguage.es("Delete", "Eliminar"));
             delete.setOnClickListener(view -> confirmDelete(host, entry, thai, refresh));
             row.addView(delete, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             content.addView(row);
@@ -360,14 +360,14 @@ public final class ReportPatch {
         row.setPadding(views.px(24), views.px(4), views.px(8), views.px(4));
         LinearLayout texts = views.vertical();
         TextView title = views.text(16, views.primary, false);
-        title.setText(thai ? "ซอร์สโค้ดและแจ้งปัญหา" : "Source code and issues");
+        title.setText(thai ? "ซอร์สโค้ดและแจ้งปัญหา" : AppLanguage.es("Source code and issues", "Código fuente e incidencias"));
         TextView link = views.text(13, views.secondary, false);
         link.setText(PROJECT_URL.replaceFirst("^https://", ""));
         texts.addView(title);
         texts.addView(link);
         row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         Button qr = new Button(views.themed, null, android.R.attr.buttonBarButtonStyle);
-        qr.setText(thai ? "แสดง QR" : "QR code");
+        qr.setText(thai ? "แสดง QR" : AppLanguage.es("QR code", "Código QR"));
         qr.setOnClickListener(view -> showGitHub(host, null, Utils.getPatchesReleaseVersion(), appVersion(host), thai));
         row.addView(qr, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         row.setOnClickListener(view -> showGitHub(host, null, Utils.getPatchesReleaseVersion(), appVersion(host), thai));
@@ -401,7 +401,7 @@ public final class ReportPatch {
     }
 
     private static String versionLine(String patches, String maps, boolean thai) {
-        return (thai ? "แพตช์ " : "Patches ") + patches + " · Google Maps " + maps;
+        return (thai ? "แพตช์ " : AppLanguage.es("Patches ", "Parches ")) + patches + " · Google Maps " + maps;
     }
 
     private static String appVersion(Context context) {
@@ -431,11 +431,11 @@ public final class ReportPatch {
     /** The report server refuses this version's reports (ReportUploader.updateBeforeReport): update to [target] first. */
     private static void showUpdateFirst(Activity host, String target, boolean thai) {
         new M3.Builder(host)
-                .setTitle(thai ? "อัปเดตก่อน" : "Update first")
+                .setTitle(thai ? "อัปเดตก่อน" : AppLanguage.es("Update first", "Actualizar primero"))
                 .setMessage(thai ? "เวอร์ชันนี้ส่งรายงานไม่ได้แล้ว อัปเดตเป็น " + target + " ก่อน แล้วค่อยส่งรายงาน"
-                        : "This version can no longer send reports. Update to " + target + " first, then send the report.")
-                .setPositiveButton(thai ? "อัปเดต" : "Update", (dialog, which) -> UpdateCheck.show(host, null))
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                        : AppLanguage.es("This version can no longer send reports. Update to ", "Esta versión ya no puede enviar informes. Actualiza a ") + target + AppLanguage.es(" first, then send the report.", " primero y después envía el informe."))
+                .setPositiveButton(thai ? "อัปเดต" : AppLanguage.es("Update", "Actualizar"), (dialog, which) -> UpdateCheck.show(host, null))
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
     }
 
@@ -467,7 +467,7 @@ public final class ReportPatch {
             showGitHub(host, entry.id, entry.patchesVersion, entry.appVersion, thai);
             return;
         }
-        M3.Builder builder = new M3.Builder(host).setTitle(thai ? "คุยกับผู้พัฒนา" : "Talk to the developer");
+        M3.Builder builder = new M3.Builder(host).setTitle(thai ? "คุยกับผู้พัฒนา" : AppLanguage.es("Talk to the developer", "Hablar con el desarrollador"));
         Views views = new Views(builder.getContext());
         int screen = Math.min(host.getResources().getDisplayMetrics().widthPixels, host.getResources().getDisplayMetrics().heightPixels);
         QrLayout layout = QrLayout.of(host, views, Math.min(views.px(280), screen / 2));
@@ -475,16 +475,16 @@ public final class ReportPatch {
         content.setPadding(views.px(24), views.px(8), views.px(24), views.px(8));
         ImageView image = new ImageView(views.themed);
         image.setImageBitmap(qrBitmap(code, layout.qrSide));
-        image.setContentDescription(thai ? "QR code ของหน้าคุยเรื่องรายงานนี้" : "QR code of this report's conversation page");
+        image.setContentDescription(thai ? "QR code ของหน้าคุยเรื่องรายงานนี้" : AppLanguage.es("QR code of this report's conversation page", "Código QR de la conversación de este informe"));
         LinearLayout.LayoutParams imageLayout = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         imageLayout.gravity = Gravity.CENTER_HORIZONTAL;
         content.addView(image, imageLayout);
         String text = (thai
                 ? "สแกนด้วยมือถือ เพื่อเปิดหน้าคุยเรื่องรายงานนี้ เขียนถึงผู้พัฒนาและอ่านคำตอบได้ที่นั่น"
                 + " ไม่มีการแจ้งเตือนเมื่อมีคำตอบ เก็บลิงก์ไว้หรือสแกน QR นี้อีกครั้งเพื่อดู"
-                : "Scan it with your phone to open this report's conversation page. Write to the developer and read the"
-                + " replies there. You get no notification when the developer replies, so keep the link or scan this code again.")
-                + "\n\n" + (thai ? "รหัสรายงาน " : "Report ID ") + entry.id
+                : AppLanguage.es("Scan it with your phone to open this report's conversation page. Write to the developer and read the", "Escanéalo con el móvil para abrir la conversación del informe. Escribe al desarrollador y lee sus")
+                + AppLanguage.es(" replies there. You get no notification when the developer replies, so keep the link or scan this code again.", " respuestas allí. No recibirás avisos cuando responda; guarda el enlace o vuelve a escanear el código."))
+                + "\n\n" + (thai ? "รหัสรายงาน " : AppLanguage.es("Report ID ", "ID del informe ")) + entry.id
                 + "\n" + URL.replaceFirst("^https://", "");
         TextView message = views.text(15, views.secondary, false);
         message.setLineSpacing(0, 1.2f);
@@ -498,11 +498,11 @@ public final class ReportPatch {
         }
         ScrollView root = new ScrollView(views.themed);
         root.addView(content);
-        builder.setView(root).setPositiveButton(thai ? "ปิดหน้าต่าง" : "Close", null);
+        builder.setView(root).setPositiveButton(thai ? "ปิดหน้าต่าง" : AppLanguage.es("Close", "Cerrar"), null);
         Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         boolean browser = hasBrowser(host, view);
-        if (browser) builder.setNeutralButton(thai ? "เปิดในเบราว์เซอร์" : "Open in browser", (dialog, which) -> openLink(host, view, thai));
+        if (browser) builder.setNeutralButton(thai ? "เปิดในเบราว์เซอร์" : AppLanguage.es("Open in browser", "Abrir en el navegador"), (dialog, which) -> openLink(host, view, thai));
         ReportLog.i(TAG, "conversation dialog: QR version " + code.version + ", mask " + code.mask
                 + (browser ? ", browser" : ", no browser") + ", " + layout.describe(views));
         layout.apply(builder.show());
@@ -529,7 +529,7 @@ public final class ReportPatch {
         }
         // Both, or the text does not say "versions".
         boolean versionsFilled = bundleFilled && mapsFilled;
-        M3.Builder builder = new M3.Builder(host).setTitle(thai ? "แจ้งปัญหาที่ GitHub" : "Report on GitHub");
+        M3.Builder builder = new M3.Builder(host).setTitle(thai ? "แจ้งปัญหาที่ GitHub" : AppLanguage.es("Report on GitHub", "Informar en GitHub"));
         Views views = new Views(builder.getContext());
         int screen = Math.min(host.getResources().getDisplayMetrics().widthPixels, host.getResources().getDisplayMetrics().heightPixels);
         QrLayout layout = QrLayout.of(host, views, Math.min(views.px(280), screen / 2));
@@ -539,7 +539,7 @@ public final class ReportPatch {
         if (code != null) {
             ImageView image = new ImageView(views.themed);
             image.setImageBitmap(qrBitmap(code, layout.qrSide));
-            image.setContentDescription(thai ? "QR code ของ issue ใหม่" : "QR code of a new issue");
+            image.setContentDescription(thai ? "QR code ของ issue ใหม่" : AppLanguage.es("QR code of a new issue", "Código QR de una nueva incidencia"));
             LinearLayout.LayoutParams imageLayout = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             imageLayout.gravity = Gravity.CENTER_HORIZONTAL;
             content.addView(image, imageLayout);
@@ -548,20 +548,20 @@ public final class ReportPatch {
         StringBuilder text = new StringBuilder(thai
                 ? "สแกนด้วยมือถือ เพื่อเปิด issue ใหม่ที่ GitHub" + (idFilled || versionsFilled ? " ซึ่งกรอก" + (idFilled ? "รหัสรายงาน" : "")
                         + (both ? "และ" : "") + (versionsFilled ? "เวอร์ชัน" : "") + "ไว้ให้แล้ว" : "")
-                : "Scan it with your phone to open a new GitHub issue" + (idFilled || versionsFilled ? " with " + (idFilled ? "the report ID" : "")
-                        + (both ? " and " : "") + (versionsFilled ? "the versions" : "") + " filled in" : "") + ".");
+                : AppLanguage.es("Scan it with your phone to open a new GitHub issue", "Escanéalo con el móvil para abrir una nueva incidencia de GitHub") + (idFilled || versionsFilled ? AppLanguage.es(" with ", " con ") + (idFilled ? AppLanguage.es("the report ID", "el ID del informe") : "")
+                        + (both ? AppLanguage.es(" and ", " y ") : "") + (versionsFilled ? AppLanguage.es("the versions", "las versiones") : "") + AppLanguage.es(" filled in", " completados") : "") + ".");
         if (reportId == null && configured()) {
             text.append(thai ? " ส่งรายงานก่อนถ้าทำได้ QR ของรายงานที่ส่งแล้วจะกรอกรหัสให้ด้วย"
-                    : " Send a report first if you can. A sent report's QR code fills in its ID too.");
+                    : AppLanguage.es(" Send a report first if you can. A sent report's QR code fills in its ID too.", " Envía primero un informe si puedes. Su código QR también incluirá su ID."));
         }
         text.append("\n\n");
-        if (reportId != null) text.append(thai ? "รหัสรายงาน " : "Report ID ").append(reportId).append('\n');
+        if (reportId != null) text.append(thai ? "รหัสรายงาน " : AppLanguage.es("Report ID ", "ID del informe ")).append(reportId).append('\n');
         if (reportId != null && patches == null && maps == null) {
             // An entry from a build before 0.1.5 stored no versions.
             text.append(thai ? "รายงานนี้มาจาก build ก่อนหน้า จึงไม่ได้กรอกเวอร์ชันไว้ ใส่เวอร์ชันที่ใช้ตอนเกิดปัญหา"
                     + " หรือเวอร์ชันปัจจุบันใต้ชื่อหน้าจอถ้ายังเกิดอยู่"
-                    : "This report is from an earlier build, so the versions are not filled in. Enter the ones you had when the"
-                    + " problem happened, or the current ones under the screen's title if it still happens.");
+                    : AppLanguage.es("This report is from an earlier build, so the versions are not filled in. Enter the ones you had when the", "Este informe pertenece a una compilación anterior, así que las versiones no están rellenadas. Indica las que tenías cuando")
+                    + AppLanguage.es(" problem happened, or the current ones under the screen's title if it still happens.", " ocurrió el problema, o las actuales bajo el título de la pantalla si sigue ocurriendo."));
         } else {
             text.append(versionLine(patches != null ? patches : "unknown", maps != null ? maps : "unknown", thai));
         }
@@ -578,11 +578,11 @@ public final class ReportPatch {
         }
         ScrollView root = new ScrollView(views.themed);
         root.addView(content);
-        builder.setView(root).setPositiveButton(thai ? "ปิดหน้าต่าง" : "Close", null);
+        builder.setView(root).setPositiveButton(thai ? "ปิดหน้าต่าง" : AppLanguage.es("Close", "Cerrar"), null);
         Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         boolean browser = hasBrowser(host, view);
-        if (browser) builder.setNeutralButton(thai ? "เปิดในเบราว์เซอร์" : "Open in browser", (dialog, which) -> openLink(host, view, thai));
+        if (browser) builder.setNeutralButton(thai ? "เปิดในเบราว์เซอร์" : AppLanguage.es("Open in browser", "Abrir en el navegador"), (dialog, which) -> openLink(host, view, thai));
         ReportLog.i(TAG, "GitHub dialog: " + (code == null ? "no QR code" : "QR version " + code.version + ", mask " + code.mask)
                 + ", filled:" + (idFilled ? " report-id" : "") + (bundleFilled ? " bundle" : "") + (mapsFilled ? " maps" : "")
                 + (idFilled || bundleFilled || mapsFilled ? "" : " none") + (browser ? ", browser" : ", no browser")
@@ -600,7 +600,7 @@ public final class ReportPatch {
 
     /** From a dialog with a QR code of the same link. */
     static void openLink(Activity host, Intent view, boolean thai) {
-        openLink(host, view, thai ? "เปิดเบราว์เซอร์ไม่ได้ ใช้ QR code แทน" : "No browser opened it. Scan the QR code instead.");
+        openLink(host, view, thai ? "เปิดเบราว์เซอร์ไม่ได้ ใช้ QR code แทน" : AppLanguage.es("No browser opened it. Scan the QR code instead.", "No se ha abierto ningún navegador. Escanea el código QR."));
     }
 
     /** [failed]: what to say when nothing opens the link. */
@@ -685,15 +685,15 @@ public final class ReportPatch {
     private static void addFeatures(Activity host, Views views, LinearLayout content, boolean thai) {
         content.addView(views.divider());
         TextView heading = views.text(17, views.primary, true);
-        heading.setText(thai ? "ฟีเจอร์เสริม" : "Extra features");
+        heading.setText(thai ? "ฟีเจอร์เสริม" : AppLanguage.es("Extra features", "Funciones adicionales"));
         heading.setPadding(views.px(24), views.px(8), views.px(24), 0);
         content.addView(heading);
         content.addView(views.paragraph(SafeMode.automatic()
                 ? (thai ? "Safe mode ปิดทุกฟีเจอร์อยู่ เลือกฟีเจอร์ที่จะเปิด แล้วเริ่มแอปใหม่ ถ้าเด้งอีก 2 ครั้งใน 10 นาที safe mode จะกลับมา"
-                : "Safe mode has turned every feature off. Choose the ones to turn on, then restart the app. "
-                + "Two more crashes within 10 minutes bring safe mode back.")
+                : AppLanguage.es("Safe mode has turned every feature off. Choose the ones to turn on, then restart the app. ", "El modo seguro ha desactivado todas las funciones. Elige cuáles activar y reinicia la aplicación. ")
+                + AppLanguage.es("Two more crashes within 10 minutes bring safe mode back.", "Dos cierres más en 10 minutos volverán a activar el modo seguro."))
                 : (thai ? "ปิดฟีเจอร์ที่สงสัย แล้วกดเริ่มแอปใหม่ด้านล่าง"
-                : "Turn off a feature you suspect, then restart the app below.")));
+                : AppLanguage.es("Turn off a feature you suspect, then restart the app below.", "Desactiva la función que sospeches que causa el problema y reinicia la app."))));
         List<M3.Switch> switches = new ArrayList<>();
         for (String feature : SafeMode.FEATURES) {
             if (!SafeMode.included(feature)) continue;
@@ -704,7 +704,7 @@ public final class ReportPatch {
             TextView title = views.text(16, views.primary, false);
             title.setText(featureName(feature, thai));
             TextView sub = views.text(13, views.secondary, false);
-            sub.setText((thai ? "ปิด: " : "Off: ") + featureOff(feature, thai));
+            sub.setText((thai ? "ปิด: " : AppLanguage.es("Off: ", "Desactivadas: ")) + featureOff(feature, thai));
             texts.addView(title);
             texts.addView(sub);
             row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
@@ -719,28 +719,28 @@ public final class ReportPatch {
             content.addView(row);
             switches.add(toggle);
         }
-        TextView allOn = views.action(thai ? "เลือกเปิดทุกฟีเจอร์" : "Select all features");
+        TextView allOn = views.action(thai ? "เลือกเปิดทุกฟีเจอร์" : AppLanguage.es("Select all features", "Seleccionar todas las funciones"));
         allOn.setOnClickListener(view -> {
             for (M3.Switch toggle : switches) toggle.setChecked(true);
         });
         content.addView(allOn);
-        TextView restart = views.action(thai ? "เริ่มแอปใหม่ด้วยฟีเจอร์ที่เลือก" : "Restart the app with these features");
+        TextView restart = views.action(thai ? "เริ่มแอปใหม่ด้วยฟีเจอร์ที่เลือก" : AppLanguage.es("Restart the app with these features", "Reiniciar la app con estas funciones"));
         restart.setOnClickListener(view -> {
             Map<String, Boolean> chosen = new HashMap<>();
             for (M3.Switch toggle : switches) chosen.put((String) toggle.getTag(), toggle.isChecked());
             new M3.Builder(host)
-                    .setTitle(thai ? "เริ่มแอปใหม่?" : "Restart the app?")
+                    .setTitle(thai ? "เริ่มแอปใหม่?" : AppLanguage.es("Restart the app?", "¿Reiniciar la aplicación?"))
                     .setMessage(thai ? "แอปจะปิดแล้วเปิดใหม่ด้วยฟีเจอร์ที่เลือก การนำทางที่กำลังทำงานจะหยุด"
-                            : "The app closes and opens again with the chosen features. Active navigation stops.")
-                    .setPositiveButton(thai ? "เริ่มใหม่" : "Restart", (dialog, which) -> {
+                            : AppLanguage.es("The app closes and opens again with the chosen features. Active navigation stops.", "La app se cerrará y abrirá con las funciones elegidas. La navegación activa se detendrá."))
+                    .setPositiveButton(thai ? "เริ่มใหม่" : AppLanguage.es("Restart", "Reiniciar"), (dialog, which) -> {
                         if (SafeMode.apply(host.getApplicationContext(), chosen)) {
                             pendingSwitches.clear();
                             SafeMode.restartMaps(host);
                         } else {
-                            message(host, thai ? "บันทึกการตั้งค่าไม่ได้ ลองอีกครั้ง" : "The switches could not be saved. Try again.");
+                            message(host, thai ? "บันทึกการตั้งค่าไม่ได้ ลองอีกครั้ง" : AppLanguage.es("The switches could not be saved. Try again.", "No se pudieron guardar los interruptores. Inténtalo de nuevo."));
                         }
                     })
-                    .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                    .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                     .show();
         });
         content.addView(restart);
@@ -748,102 +748,102 @@ public final class ReportPatch {
 
     private static String featureName(String feature, boolean thai) {
         switch (feature) {
-            case SafeMode.UI_DENSITY: return thai ? "ขนาดการแสดงผล" : "Display size";
-            case SafeMode.LANGUAGE: return thai ? "ภาษา" : "Language";
-            case SafeMode.DRIVER_SIDE: return thai ? "ฝั่งพวงมาลัย" : "Driver side";
-            case SafeMode.COLOR_SCHEME: return thai ? "สีกลางวัน/กลางคืน" : "Day/night colors";
-            case SafeMode.CLUSTER_SATELLITE: return thai ? "ดาวเทียมบนแผนที่หน้าปัด" : "Satellite on the cluster map";
-            case SafeMode.BUILDINGS_3D: return thai ? "อาคาร 3 มิติ (3D buildings)" : "3D buildings";
-            case SafeMode.SPEED_LIMITS: return thai ? "ป้ายจำกัดความเร็ว" : "Speed limits";
-            case SafeMode.HOME_WORK: return thai ? "ปุ่มบ้านและที่ทำงาน" : "Home and Work shortcuts";
-            case SafeMode.SEARCH_CARD_COLLAPSED: return thai ? "การ์ดค้นหาเริ่มแบบย่อ" : "Search card starts collapsed";
-            case SafeMode.ZOOM_BUTTONS: return thai ? "ซ่อนปุ่มซูม" : "Hide zoom buttons";
-            case SafeMode.VEHICLE_ICON: return thai ? "ไอคอนรถ" : "Vehicle icon";
-            case SafeMode.TRAFFIC_DELAY: return thai ? "เวลาที่รถติดเพิ่มและแถบการเดินทาง" : "Traffic delay and trip bar";
-            case SafeMode.FLOATING_MAPS: return thai ? "หน้าต่างลอย" : "Floating window";
-            case SafeMode.BYD_BATTERY: return thai ? "แบตเตอรี่ BYD" : "BYD battery";
-            case SafeMode.DC_CHARGING: return thai ? "เวลาชาร์จ DC ตามรถ" : "DC charging times for this car";
-            case SafeMode.ARRIVAL_BAND: return thai ? "เลขแบตตอนถึงไม่แกว่ง" : "Steady battery on arrival";
-            case SafeMode.BATTERY_ICON: return thai ? "ไอคอนแบตเตอรี่" : "Battery icon";
-            case SafeMode.CHARGING_DETAILS: return thai ? "เครือข่ายและข้อมูลตู้ชาร์จ" : "Charging networks and station details";
-            case SafeMode.SEND_TO_CAR: return thai ? "ส่งไปยังรถ" : "Send to car";
-            case SafeMode.MAPS_ACCOUNT: return thai ? "เลือกบัญชี Google" : "Google account switch";
-            case SafeMode.LOCATION_LOCKOUT_DELAY: return thai ? "แก้ตำแหน่งกะพริบของ BYD" : "BYD location flicker fix";
-            case SafeMode.GPS_INTERVAL: return thai ? "ขอ GPS ทุก 500 ms บน BYD" : "BYD GPS interval";
-            case SafeMode.MOTION_SENSORS: return thai ? "เซนเซอร์การเคลื่อนที่ของ BYD" : "BYD motion sensors";
-            case SafeMode.WHEEL_SPEED: return thai ? "ความเร็วรถ BYD ให้ Maps" : "BYD speed for Maps";
-            case SafeMode.SMOOTH_ARROW: return thai ? "ลูกศรไม่กระตุกถอยหลัง" : "Smooth arrow";
-            case SafeMode.EVEN_MOTION: return thai ? "แผนที่ขยับสม่ำเสมอ" : "Even map motion";
-            case SafeMode.STUCK_POSITION: return thai ? "แก้ตำแหน่งค้างผิดที่" : "Stuck position fix";
-            case SafeMode.TUNNEL_ARROW: return thai ? "ลูกศรปกติในอุโมงค์" : "Tunnel arrow";
-            case SafeMode.TUNNEL_RHYTHM: return thai ? "ตำแหน่งทุกวินาทีในอุโมงค์" : "Tunnel rhythm";
-            case SafeMode.PIPELINE_PRIORITY: return thai ? "ให้ตำแหน่งได้ CPU ก่อน" : "Position priority";
-            case SafeMode.LOCATION_KEEPER: return thai ? "ตำแหน่งเมื่อแอปอื่นบัง Maps" : "Location in the background";
-            case SafeMode.BYD_NAVIGATION_VOLUME: return thai ? "ระดับเสียงนำทางของ BYD" : "BYD navigation volume";
-            case SafeMode.NAVIGATION_SPEECH: return thai ? "เสียงนำทางจากเครื่องในรถ (TTS)" : "Navigation speech (head unit voice)";
-            case SafeMode.TTS_WARMUP: return thai ? "เตรียมเสียงนำทางล่วงหน้า (TTS)" : "Voice guidance warm-up (TTS)";
-            case SafeMode.WINDOW_REFRESH: return thai ? "ปรับเลย์เอาต์เมื่อแบ่งจอ" : "Split-screen layout refresh";
-            default: return thai ? "แถวเสริมใน Settings" : "Extra rows in Settings";
+            case SafeMode.UI_DENSITY: return thai ? "ขนาดการแสดงผล" : AppLanguage.es("Display size", "Tamaño de pantalla");
+            case SafeMode.LANGUAGE: return thai ? "ภาษา" : AppLanguage.es("Language", "Idioma");
+            case SafeMode.DRIVER_SIDE: return thai ? "ฝั่งพวงมาลัย" : AppLanguage.es("Driver side", "Lado del conductor");
+            case SafeMode.COLOR_SCHEME: return thai ? "สีกลางวัน/กลางคืน" : AppLanguage.es("Day/night colors", "Colores día/noche");
+            case SafeMode.CLUSTER_SATELLITE: return thai ? "ดาวเทียมบนแผนที่หน้าปัด" : AppLanguage.es("Satellite on the cluster map", "Satélite en el cuadro de instrumentos");
+            case SafeMode.BUILDINGS_3D: return thai ? "อาคาร 3 มิติ (3D buildings)" : AppLanguage.es("3D buildings", "Edificios 3D");
+            case SafeMode.SPEED_LIMITS: return thai ? "ป้ายจำกัดความเร็ว" : AppLanguage.es("Speed limits", "Límites de velocidad");
+            case SafeMode.HOME_WORK: return thai ? "ปุ่มบ้านและที่ทำงาน" : AppLanguage.es("Home and Work shortcuts", "Accesos directos a Casa y Trabajo");
+            case SafeMode.SEARCH_CARD_COLLAPSED: return thai ? "การ์ดค้นหาเริ่มแบบย่อ" : AppLanguage.es("Search card starts collapsed", "Tarjeta de búsqueda contraída al iniciar");
+            case SafeMode.ZOOM_BUTTONS: return thai ? "ซ่อนปุ่มซูม" : AppLanguage.es("Hide zoom buttons", "Ocultar botones de zoom");
+            case SafeMode.VEHICLE_ICON: return thai ? "ไอคอนรถ" : AppLanguage.es("Vehicle icon", "Icono del vehículo");
+            case SafeMode.TRAFFIC_DELAY: return thai ? "เวลาที่รถติดเพิ่มและแถบการเดินทาง" : AppLanguage.es("Traffic delay and trip bar", "Retraso por tráfico y barra de viaje");
+            case SafeMode.FLOATING_MAPS: return thai ? "หน้าต่างลอย" : AppLanguage.es("Floating window", "Ventana flotante");
+            case SafeMode.BYD_BATTERY: return thai ? "แบตเตอรี่ BYD" : AppLanguage.es("BYD battery", "Batería BYD");
+            case SafeMode.DC_CHARGING: return thai ? "เวลาชาร์จ DC ตามรถ" : AppLanguage.es("DC charging times for this car", "Tiempos de carga CC de este coche");
+            case SafeMode.ARRIVAL_BAND: return thai ? "เลขแบตตอนถึงไม่แกว่ง" : AppLanguage.es("Steady battery on arrival", "Batería al llegar estable");
+            case SafeMode.BATTERY_ICON: return thai ? "ไอคอนแบตเตอรี่" : AppLanguage.es("Battery icon", "Icono de batería");
+            case SafeMode.CHARGING_DETAILS: return thai ? "เครือข่ายและข้อมูลตู้ชาร์จ" : AppLanguage.es("Charging networks and station details", "Redes de recarga y detalles de estaciones");
+            case SafeMode.SEND_TO_CAR: return thai ? "ส่งไปยังรถ" : AppLanguage.es("Send to car", "Enviar al coche");
+            case SafeMode.MAPS_ACCOUNT: return thai ? "เลือกบัญชี Google" : AppLanguage.es("Google account switch", "Cambio de cuenta de Google");
+            case SafeMode.LOCATION_LOCKOUT_DELAY: return thai ? "แก้ตำแหน่งกะพริบของ BYD" : AppLanguage.es("BYD location flicker fix", "Corrección del parpadeo de ubicación BYD");
+            case SafeMode.GPS_INTERVAL: return thai ? "ขอ GPS ทุก 500 ms บน BYD" : AppLanguage.es("BYD GPS interval", "Intervalo GPS de BYD");
+            case SafeMode.MOTION_SENSORS: return thai ? "เซนเซอร์การเคลื่อนที่ของ BYD" : AppLanguage.es("BYD motion sensors", "Sensores de movimiento BYD");
+            case SafeMode.WHEEL_SPEED: return thai ? "ความเร็วรถ BYD ให้ Maps" : AppLanguage.es("BYD speed for Maps", "Velocidad BYD para Maps");
+            case SafeMode.SMOOTH_ARROW: return thai ? "ลูกศรไม่กระตุกถอยหลัง" : AppLanguage.es("Smooth arrow", "Flecha suave");
+            case SafeMode.EVEN_MOTION: return thai ? "แผนที่ขยับสม่ำเสมอ" : AppLanguage.es("Even map motion", "Movimiento fluido del mapa");
+            case SafeMode.STUCK_POSITION: return thai ? "แก้ตำแหน่งค้างผิดที่" : AppLanguage.es("Stuck position fix", "Corrección de posición atascada");
+            case SafeMode.TUNNEL_ARROW: return thai ? "ลูกศรปกติในอุโมงค์" : AppLanguage.es("Tunnel arrow", "Flecha en túneles");
+            case SafeMode.TUNNEL_RHYTHM: return thai ? "ตำแหน่งทุกวินาทีในอุโมงค์" : AppLanguage.es("Tunnel rhythm", "Frecuencia de actualización en túneles");
+            case SafeMode.PIPELINE_PRIORITY: return thai ? "ให้ตำแหน่งได้ CPU ก่อน" : AppLanguage.es("Position priority", "Prioridad de posición");
+            case SafeMode.LOCATION_KEEPER: return thai ? "ตำแหน่งเมื่อแอปอื่นบัง Maps" : AppLanguage.es("Location in the background", "Ubicación en segundo plano");
+            case SafeMode.BYD_NAVIGATION_VOLUME: return thai ? "ระดับเสียงนำทางของ BYD" : AppLanguage.es("BYD navigation volume", "Volumen de navegación BYD");
+            case SafeMode.NAVIGATION_SPEECH: return thai ? "เสียงนำทางจากเครื่องในรถ (TTS)" : AppLanguage.es("Navigation speech (head unit voice)", "Voz de navegación (voz del coche)");
+            case SafeMode.TTS_WARMUP: return thai ? "เตรียมเสียงนำทางล่วงหน้า (TTS)" : AppLanguage.es("Voice guidance warm-up (TTS)", "Inicio anticipado de la voz (TTS)");
+            case SafeMode.WINDOW_REFRESH: return thai ? "ปรับเลย์เอาต์เมื่อแบ่งจอ" : AppLanguage.es("Split-screen layout refresh", "Actualizar diseño de pantalla dividida");
+            default: return thai ? "แถวเสริมใน Settings" : AppLanguage.es("Extra rows in Settings", "Opciones adicionales en Ajustes");
         }
     }
 
     private static String featureOff(String feature, boolean thai) {
         switch (feature) {
-            case SafeMode.UI_DENSITY: return thai ? "ใช้ขนาดของระบบ" : "the system density";
-            case SafeMode.LANGUAGE: return thai ? "ใช้ภาษาของระบบ" : "the system language";
-            case SafeMode.DRIVER_SIDE: return thai ? "Maps เลือกฝั่งการ์ดเอง" : "Maps picks the cards' side";
-            case SafeMode.COLOR_SCHEME: return thai ? "ใช้สีของ Maps" : "Maps' colors";
-            case SafeMode.CLUSTER_SATELLITE: return thai ? "แผนที่หน้าปัดไม่แสดงดาวเทียม" : "no satellite on the cluster map";
-            case SafeMode.BUILDINGS_3D: return thai ? "ชั้นแผนที่ไม่มีอาคาร 3 มิติ" : "no 3D buildings in the map layers";
-            case SafeMode.SPEED_LIMITS: return thai ? "ป้ายจำกัดความเร็วขึ้นเฉพาะตอนนำทาง หรือที่ Google เปิดให้" : "the speed limit shows only in guidance or where Google turns it on";
-            case SafeMode.HOME_WORK: return thai ? "ไอคอนใต้ช่องค้นหาเป็นหมวดของ Maps" : "the icons under the search box are Maps' categories";
-            case SafeMode.SEARCH_CARD_COLLAPSED: return thai ? "การ์ดค้นหาเปิดแบบเต็ม" : "the search card opens expanded";
-            case SafeMode.ZOOM_BUTTONS: return thai ? "ปุ่มซูม + และ − แสดงข้างแผนที่" : "the + and − zoom buttons show beside the map";
-            case SafeMode.VEHICLE_ICON: return thai ? "แผนที่ใช้ลูกศรเสมอ" : "the map always shows the arrow";
-            case SafeMode.TRAFFIC_DELAY: return thai ? "ไม่มี (+N นาที) หลังเวลาเดินทาง แถบการเดินทาง และสีจุดรอบนเส้นนำทาง" : "no (+N min) after the travel time, trip bar or waits on the route line";
-            case SafeMode.FLOATING_MAPS: return thai ? "ไม่มีหน้าต่าง Maps เมื่อแอปอื่นบัง" : "no Maps window when another app covers Maps";
-            case SafeMode.BYD_BATTERY: return thai ? "ไม่ส่งแบตเตอรี่ให้ Maps ไม่มีหน้าจอ EV" : "no battery for Maps, no EV screens";
-            case SafeMode.DC_CHARGING: return thai ? "Maps คิดเวลาชาร์จแบบเดิม ไม่เรียนรู้การชาร์จ DC" : "Maps times charging stops as before, no DC charge is learned";
-            case SafeMode.ARRIVAL_BAND: return thai ? "เลขแบตตอนถึงขยับตาม Maps ทุกครั้งเหมือนเดิม" : "the battery on arrival moves with every Maps estimate, as before";
-            case SafeMode.BATTERY_ICON: return thai ? "แบตเมื่อไปถึงแสดงด้วยไอคอนของ Maps และไม่มีความเร็วบนแผนที่" : "the battery on arrival shows Maps' icon and the map shows no speed";
-            case SafeMode.CHARGING_DETAILS: return thai ? "ตู้ชาร์จแสดงเท่าที่ Google เปิดให้รถคันนี้" : "charging stations show only what Google turns on for this car";
-            case SafeMode.SEND_TO_CAR: return thai ? "รับทริปจากมือถือไม่ได้ และมือถือเห็นชื่อรถของ Maps" : "trips from the phone do not arrive, and phone Maps shows Maps' car name";
-            case SafeMode.MAPS_ACCOUNT: return thai ? "Maps ใช้บัญชีแรกใน Morphe MicroG" : "Maps uses the first account in Morphe MicroG";
-            case SafeMode.LOCATION_LOCKOUT_DELAY: return thai ? "หน้าจอตำแหน่งปิดกะพริบเมื่อ GPS หลุด" : "the location lockout flashes when GPS drops";
-            case SafeMode.GPS_INTERVAL: return thai ? "Maps ขอ GPS ทุก 100 ms" : "Maps asks for GPS every 100 ms";
-            case SafeMode.MOTION_SENSORS: return thai ? "Maps ไม่ใช้เซนเซอร์การเคลื่อนที่ของรถ" : "Maps uses none of the car's motion sensors";
-            case SafeMode.WHEEL_SPEED: return thai ? "Maps ไม่ได้รับความเร็วจากรถ" : "Maps gets no speed from the car";
-            case SafeMode.SMOOTH_ARROW: return thai ? "ลูกศรอาจกระตุกถอยหลังเมื่อตำแหน่งมาช้า" : "the arrow may jump back when positions arrive late";
-            case SafeMode.EVEN_MOTION: return thai ? "แผนที่อาจขยับไม่สม่ำเสมอ" : "the map may move less evenly";
-            case SafeMode.STUCK_POSITION: return thai ? "ตอนจอด ตำแหน่งอาจค้างอยู่ที่เก่าจนกว่าจะเปิด Maps ใหม่" : "parked, the position may stay at an old place until Maps is reopened";
-            case SafeMode.TUNNEL_ARROW: return thai ? "ในอุโมงค์ลูกศรเป็นสีเทาและ Maps ค้นหา GPS" : "in tunnels the arrow turns grey and Maps searches for GPS";
-            case SafeMode.TUNNEL_RHYTHM: return thai ? "ในอุโมงค์ลูกศรขยับทุก 1.5–2 วินาที" : "in tunnels the arrow moves every 1.5-2 s";
-            case SafeMode.PIPELINE_PRIORITY: return thai ? "ลูกศรอาจช้ากว่ารถเมื่อเครื่องทำงานหนัก" : "the arrow may fall behind the car on a busy head unit";
-            case SafeMode.LOCATION_KEEPER: return thai ? "GPS อาจหยุดเมื่อแอปอื่นบัง Maps" : "GPS may stop while another app covers Maps";
-            case SafeMode.BYD_NAVIGATION_VOLUME: return thai ? "เสียงนำทางใช้ระดับเสียงเพลง" : "voice guidance follows the media volume";
-            case SafeMode.NAVIGATION_SPEECH: return thai ? "ถ้าเสียงออนไลน์ของ Google ใช้ไม่ได้ อาจไม่มีชื่อถนน" : "without Google's online voice, street names may be missing";
-            case SafeMode.TTS_WARMUP: return thai ? "เสียงนำทางแรกอาจเป็นเสียงสำรอง" : "the first prompt may use the canned voice";
-            case SafeMode.WINDOW_REFRESH: return thai ? "การ์ดอาจใหญ่เกินหลังแบ่งจอ" : "cards may stay too large after a split-screen change";
-            default: return thai ? "Settings ของ Maps ไม่มีแถวเสริม" : "Maps' Settings without the extra rows";
+            case SafeMode.UI_DENSITY: return thai ? "ใช้ขนาดของระบบ" : AppLanguage.es("the system density", "la densidad del sistema");
+            case SafeMode.LANGUAGE: return thai ? "ใช้ภาษาของระบบ" : AppLanguage.es("the system language", "el idioma del sistema");
+            case SafeMode.DRIVER_SIDE: return thai ? "Maps เลือกฝั่งการ์ดเอง" : AppLanguage.es("Maps picks the cards' side", "Maps elige el lado de las tarjetas");
+            case SafeMode.COLOR_SCHEME: return thai ? "ใช้สีของ Maps" : AppLanguage.es("Maps' colors", "colores de Maps");
+            case SafeMode.CLUSTER_SATELLITE: return thai ? "แผนที่หน้าปัดไม่แสดงดาวเทียม" : AppLanguage.es("no satellite on the cluster map", "sin satélite en el cuadro de instrumentos");
+            case SafeMode.BUILDINGS_3D: return thai ? "ชั้นแผนที่ไม่มีอาคาร 3 มิติ" : AppLanguage.es("no 3D buildings in the map layers", "sin edificios 3D en las capas");
+            case SafeMode.SPEED_LIMITS: return thai ? "ป้ายจำกัดความเร็วขึ้นเฉพาะตอนนำทาง หรือที่ Google เปิดให้" : AppLanguage.es("the speed limit shows only in guidance or where Google turns it on", "el límite de velocidad solo aparece navegando o donde Google lo activa");
+            case SafeMode.HOME_WORK: return thai ? "ไอคอนใต้ช่องค้นหาเป็นหมวดของ Maps" : AppLanguage.es("the icons under the search box are Maps' categories", "los iconos bajo la búsqueda son las categorías de Maps");
+            case SafeMode.SEARCH_CARD_COLLAPSED: return thai ? "การ์ดค้นหาเปิดแบบเต็ม" : AppLanguage.es("the search card opens expanded", "la tarjeta de búsqueda se abre desplegada");
+            case SafeMode.ZOOM_BUTTONS: return thai ? "ปุ่มซูม + และ − แสดงข้างแผนที่" : AppLanguage.es("the + and − zoom buttons show beside the map", "los botones de zoom + y − aparecen junto al mapa");
+            case SafeMode.VEHICLE_ICON: return thai ? "แผนที่ใช้ลูกศรเสมอ" : AppLanguage.es("the map always shows the arrow", "el mapa siempre muestra la flecha");
+            case SafeMode.TRAFFIC_DELAY: return thai ? "ไม่มี (+N นาที) หลังเวลาเดินทาง แถบการเดินทาง และสีจุดรอบนเส้นนำทาง" : AppLanguage.es("no (+N min) after the travel time, trip bar or waits on the route line", "sin (+N min), barra de viaje ni esperas en la ruta");
+            case SafeMode.FLOATING_MAPS: return thai ? "ไม่มีหน้าต่าง Maps เมื่อแอปอื่นบัง" : AppLanguage.es("no Maps window when another app covers Maps", "sin ventana de Maps cuando otra app lo cubre");
+            case SafeMode.BYD_BATTERY: return thai ? "ไม่ส่งแบตเตอรี่ให้ Maps ไม่มีหน้าจอ EV" : AppLanguage.es("no battery for Maps, no EV screens", "sin batería para Maps ni pantallas de vehículo eléctrico");
+            case SafeMode.DC_CHARGING: return thai ? "Maps คิดเวลาชาร์จแบบเดิม ไม่เรียนรู้การชาร์จ DC" : AppLanguage.es("Maps times charging stops as before, no DC charge is learned", "Maps calcula las paradas como antes; no aprende de cargas CC");
+            case SafeMode.ARRIVAL_BAND: return thai ? "เลขแบตตอนถึงขยับตาม Maps ทุกครั้งเหมือนเดิม" : AppLanguage.es("the battery on arrival moves with every Maps estimate, as before", "la batería al llegar cambia con cada estimación de Maps, como antes");
+            case SafeMode.BATTERY_ICON: return thai ? "แบตเมื่อไปถึงแสดงด้วยไอคอนของ Maps และไม่มีความเร็วบนแผนที่" : AppLanguage.es("the battery on arrival shows Maps' icon and the map shows no speed", "la batería al llegar usa el icono de Maps y no aparece la velocidad en el mapa");
+            case SafeMode.CHARGING_DETAILS: return thai ? "ตู้ชาร์จแสดงเท่าที่ Google เปิดให้รถคันนี้" : AppLanguage.es("charging stations show only what Google turns on for this car", "las estaciones muestran solo lo que Google activa en este coche");
+            case SafeMode.SEND_TO_CAR: return thai ? "รับทริปจากมือถือไม่ได้ และมือถือเห็นชื่อรถของ Maps" : AppLanguage.es("trips from the phone do not arrive, and phone Maps shows Maps' car name", "no llegan trayectos desde el móvil y Maps muestra el nombre predeterminado del coche");
+            case SafeMode.MAPS_ACCOUNT: return thai ? "Maps ใช้บัญชีแรกใน Morphe MicroG" : AppLanguage.es("Maps uses the first account in Morphe MicroG", "Maps usa la primera cuenta de Morphe MicroG");
+            case SafeMode.LOCATION_LOCKOUT_DELAY: return thai ? "หน้าจอตำแหน่งปิดกะพริบเมื่อ GPS หลุด" : AppLanguage.es("the location lockout flashes when GPS drops", "el bloqueo de ubicación parpadea al perder GPS");
+            case SafeMode.GPS_INTERVAL: return thai ? "Maps ขอ GPS ทุก 100 ms" : AppLanguage.es("Maps asks for GPS every 100 ms", "Maps solicita el GPS cada 100 ms");
+            case SafeMode.MOTION_SENSORS: return thai ? "Maps ไม่ใช้เซนเซอร์การเคลื่อนที่ของรถ" : AppLanguage.es("Maps uses none of the car's motion sensors", "Maps no usa los sensores de movimiento del coche");
+            case SafeMode.WHEEL_SPEED: return thai ? "Maps ไม่ได้รับความเร็วจากรถ" : AppLanguage.es("Maps gets no speed from the car", "Maps no recibe la velocidad del coche");
+            case SafeMode.SMOOTH_ARROW: return thai ? "ลูกศรอาจกระตุกถอยหลังเมื่อตำแหน่งมาช้า" : AppLanguage.es("the arrow may jump back when positions arrive late", "la flecha puede saltar hacia atrás al recibir posiciones con retraso");
+            case SafeMode.EVEN_MOTION: return thai ? "แผนที่อาจขยับไม่สม่ำเสมอ" : AppLanguage.es("the map may move less evenly", "el mapa puede moverse con menos fluidez");
+            case SafeMode.STUCK_POSITION: return thai ? "ตอนจอด ตำแหน่งอาจค้างอยู่ที่เก่าจนกว่าจะเปิด Maps ใหม่" : AppLanguage.es("parked, the position may stay at an old place until Maps is reopened", "al aparcar, la posición puede quedar en un lugar anterior hasta volver a abrir Maps");
+            case SafeMode.TUNNEL_ARROW: return thai ? "ในอุโมงค์ลูกศรเป็นสีเทาและ Maps ค้นหา GPS" : AppLanguage.es("in tunnels the arrow turns grey and Maps searches for GPS", "en túneles la flecha se vuelve gris y Maps busca GPS");
+            case SafeMode.TUNNEL_RHYTHM: return thai ? "ในอุโมงค์ลูกศรขยับทุก 1.5–2 วินาที" : AppLanguage.es("in tunnels the arrow moves every 1.5-2 s", "en túneles la flecha se mueve cada 1,5–2 s");
+            case SafeMode.PIPELINE_PRIORITY: return thai ? "ลูกศรอาจช้ากว่ารถเมื่อเครื่องทำงานหนัก" : AppLanguage.es("the arrow may fall behind the car on a busy head unit", "la flecha puede quedarse atrás con el sistema ocupado");
+            case SafeMode.LOCATION_KEEPER: return thai ? "GPS อาจหยุดเมื่อแอปอื่นบัง Maps" : AppLanguage.es("GPS may stop while another app covers Maps", "el GPS puede detenerse mientras otra app cubre Maps");
+            case SafeMode.BYD_NAVIGATION_VOLUME: return thai ? "เสียงนำทางใช้ระดับเสียงเพลง" : AppLanguage.es("voice guidance follows the media volume", "las indicaciones siguen el volumen multimedia");
+            case SafeMode.NAVIGATION_SPEECH: return thai ? "ถ้าเสียงออนไลน์ของ Google ใช้ไม่ได้ อาจไม่มีชื่อถนน" : AppLanguage.es("without Google's online voice, street names may be missing", "sin la voz en línea de Google pueden faltar nombres de calles");
+            case SafeMode.TTS_WARMUP: return thai ? "เสียงนำทางแรกอาจเป็นเสียงสำรอง" : AppLanguage.es("the first prompt may use the canned voice", "la primera indicación puede usar la voz pregrabada");
+            case SafeMode.WINDOW_REFRESH: return thai ? "การ์ดอาจใหญ่เกินหลังแบ่งจอ" : AppLanguage.es("cards may stay too large after a split-screen change", "las tarjetas podrían quedar demasiado grandes al cambiar la pantalla dividida");
+            default: return thai ? "Settings ของ Maps ไม่มีแถวเสริม" : AppLanguage.es("Maps' Settings without the extra rows", "Ajustes de Maps sin opciones adicionales");
         }
     }
 
     private static String stateText(ReportStore.Entry entry, boolean thai) {
         switch (entry.state) {
             case ReportStore.SENT:
-                return (thai ? "ส่งแล้ว · " : "Sent · ") + entry.id;
+                return (thai ? "ส่งแล้ว · " : AppLanguage.es("Sent · ", "Enviado · ")) + entry.id;
             case ReportStore.QUEUED:
-                if (entry.error == null) return thai ? "รอส่ง" : "Waiting to send";
-                if ("network".equals(entry.error)) return thai ? "รอส่ง (ไม่มีอินเทอร์เน็ต)" : "Waiting to send (no internet)";
-                return thai ? "รอส่ง (ลองใหม่อัตโนมัติ · " + entry.error + ")" : "Waiting to send (retried automatically · " + entry.error + ")";
+                if (entry.error == null) return thai ? "รอส่ง" : AppLanguage.es("Waiting to send", "Pendiente de enviar");
+                if ("network".equals(entry.error)) return thai ? "รอส่ง (ไม่มีอินเทอร์เน็ต)" : AppLanguage.es("Waiting to send (no internet)", "Pendiente de enviar (sin internet)");
+                return thai ? "รอส่ง (ลองใหม่อัตโนมัติ · " + entry.error + ")" : AppLanguage.es("Waiting to send (retried automatically · ", "Pendiente de enviar (reintento automático · ") + entry.error + ")";
             case ReportStore.EXPIRED:
-                return thai ? "หมดอายุ ไม่ได้ส่ง" : "Expired, not sent";
+                return thai ? "หมดอายุ ไม่ได้ส่ง" : AppLanguage.es("Expired, not sent", "Caducado, no enviado");
             default:
                 if ("bad_key".equals(entry.error) || "schema_unsupported".equals(entry.error)) {
-                    return thai ? "ส่งไม่ได้ · อัปเดตแอปเพื่อส่งรายงาน" : "Not sent · update the app to send reports";
+                    return thai ? "ส่งไม่ได้ · อัปเดตแอปเพื่อส่งรายงาน" : AppLanguage.es("Not sent · update the app to send reports", "No enviado · actualiza la aplicación para enviar informes");
                 }
-                if ("too_large".equals(entry.error)) return thai ? "ส่งไม่ได้ · ใหญ่เกิน สร้างรายงานใหม่" : "Not sent · too large, make a new report";
-                return (thai ? "ส่งไม่ได้ (" : "Not sent (") + entry.error + ")";
+                if ("too_large".equals(entry.error)) return thai ? "ส่งไม่ได้ · ใหญ่เกิน สร้างรายงานใหม่" : AppLanguage.es("Not sent · too large, make a new report", "No enviado · demasiado grande; crea otro informe");
+                return (thai ? "ส่งไม่ได้ (" : AppLanguage.es("Not sent (", "No enviado (")) + entry.error + ")";
         }
     }
 
@@ -855,10 +855,10 @@ public final class ReportPatch {
 
     private static String entryDetails(ReportStore.Entry entry, boolean thai) {
         SimpleDateFormat local = localFormat(thai);
-        String text = (thai ? "สร้าง " : "Made ") + local.format(new Date(entry.created));
+        String text = (thai ? "สร้าง " : AppLanguage.es("Made ", "Creado ")) + local.format(new Date(entry.created));
         long expires = ReportBuilder.parseUtc(entry.expiresAt);
         if (ReportStore.SENT.equals(entry.state) && expires != Long.MAX_VALUE) {
-            text += (thai ? " · ลบอัตโนมัติ " : " · deleted automatically ") + local.format(new Date(expires));
+            text += (thai ? " · ลบอัตโนมัติ " : AppLanguage.es(" · deleted automatically ", " · eliminación automática ")) + local.format(new Date(expires));
         }
         return text;
     }
@@ -867,19 +867,19 @@ public final class ReportPatch {
         boolean sent = ReportStore.SENT.equals(entry.state);
         new M3.Builder(host)
                 .setDestructive()
-                .setTitle(thai ? "ลบรายงาน?" : "Delete the report?")
+                .setTitle(thai ? "ลบรายงาน?" : AppLanguage.es("Delete the report?", "¿Eliminar el informe?"))
                 .setMessage(sent
-                        ? (thai ? "ลบรายงาน " + entry.id + " จากเซิร์ฟเวอร์และจากรายการนี้" : "Deletes report " + entry.id + " from the server and this list.")
-                        : (thai ? "ลบออกจากเครื่องนี้ รายงานนี้ไม่ได้อยู่บนเซิร์ฟเวอร์" : "Deletes it from this device. It is not on the server."))
-                .setPositiveButton(thai ? "ลบ" : "Delete", (dialog, which) ->
+                        ? (thai ? "ลบรายงาน " + entry.id + " จากเซิร์ฟเวอร์และจากรายการนี้" : AppLanguage.es("Deletes report ", "Elimina el informe ") + entry.id + AppLanguage.es(" from the server and this list.", " del servidor y de esta lista."))
+                        : (thai ? "ลบออกจากเครื่องนี้ รายงานนี้ไม่ได้อยู่บนเซิร์ฟเวอร์" : AppLanguage.es("Deletes it from this device. It is not on the server.", "Lo elimina de este dispositivo. No está en el servidor.")))
+                .setPositiveButton(thai ? "ลบ" : AppLanguage.es("Delete", "Eliminar"), (dialog, which) ->
                         ReportUploader.delete(host.getApplicationContext(), entry, (deleted, error) -> {
                             if (!deleted && !host.isFinishing()) {
-                                Toast.makeText(host, (thai ? "ลบไม่ได้ (" : "Not deleted (") + error
-                                        + (thai ? ") ลองใหม่ภายหลัง" : "), try again later"), Toast.LENGTH_LONG).show();
+                                Toast.makeText(host, (thai ? "ลบไม่ได้ (" : AppLanguage.es("Not deleted (", "No eliminado (")) + error
+                                        + (thai ? ") ลองใหม่ภายหลัง" : AppLanguage.es("), try again later", "), inténtalo más tarde")), Toast.LENGTH_LONG).show();
                             }
                             refresh.run();
                         }))
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
     }
 
@@ -890,8 +890,8 @@ public final class ReportPatch {
         ReportBuilder.Screen screen = new ReportBuilder.Screen();
         M3.Dialog progress = new M3.Builder(host)
                 .setTitle(getSettingsTitle(host))
-                .setMessage(thai ? "กำลังรวบรวมข้อมูล…" : "Collecting the report…")
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                .setMessage(thai ? "กำลังรวบรวมข้อมูล…" : AppLanguage.es("Collecting the report…", "Recopilando el informe…"))
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
         Context app = host.getApplicationContext();
         Utils.runOnBackgroundThread(() -> {
@@ -917,7 +917,7 @@ public final class ReportPatch {
                 }
                 if (draft == null) {
                     ReportLog.w(TAG, "report not built", error);
-                    message(host, thai ? "สร้างรายงานไม่ได้ ลองอีกครั้ง" : "The report could not be made. Try again.");
+                    message(host, thai ? "สร้างรายงานไม่ได้ ลองอีกครั้ง" : AppLanguage.es("The report could not be made. Try again.", "No se pudo crear el informe. Inténtalo de nuevo."));
                     return;
                 }
                 showPreview(host, draft, thai);
@@ -926,7 +926,7 @@ public final class ReportPatch {
     }
 
     private static void showPreview(Activity host, ReportBuilder.Draft draft, boolean thai) {
-        M3.Builder builder = new M3.Builder(host).setTitle(thai ? "ตรวจรายงานก่อนส่ง" : "Review the report");
+        M3.Builder builder = new M3.Builder(host).setTitle(thai ? "ตรวจรายงานก่อนส่ง" : AppLanguage.es("Review the report", "Revisar el informe"));
         Views views = new Views(builder.getContext());
         LinearLayout content = views.vertical();
         content.setPadding(0, views.px(4), 0, views.px(8));
@@ -940,7 +940,7 @@ public final class ReportPatch {
         M3.field(comment, views.colors);
         comment.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         comment.setGravity(Gravity.TOP | Gravity.START);
-        comment.setHint(thai ? "อธิบายปัญหา (ไม่บังคับ) เช่น ทำอะไรอยู่ เกิดอะไรขึ้น ตอนกี่โมง" : "What happened, and when? (optional)");
+        comment.setHint(thai ? "อธิบายปัญหา (ไม่บังคับ) เช่น ทำอะไรอยู่ เกิดอะไรขึ้น ตอนกี่โมง" : AppLanguage.es("What happened, and when? (optional)", "¿Qué ocurrió y cuándo? (opcional)"));
         comment.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         comment.setMinLines(2);
         comment.setMaxLines(6);
@@ -957,10 +957,10 @@ public final class ReportPatch {
         JSONObject logs = draft.logs();
         JSONArray lines = logs == null ? new JSONArray() : logs.optJSONArray("lines");
         int count = lines == null ? 0 : lines.length(), dropped = logs == null ? 0 : logs.optInt("dropped");
-        TextView logRow = views.action((thai ? "บันทึก " + count + " บรรทัด" : count + " log lines")
-                + (dropped > 0 ? (thai ? " (ตัดที่เก่ากว่าออก " + dropped + ")" : " (" + dropped + " older left out)") : "")
-                + (thai ? " · ดู" : " · view"));
-        logRow.setOnClickListener(view -> showLines(host, thai ? "บันทึกที่จะส่ง" : "Logs to send", strings(lines), thai));
+        TextView logRow = views.action((thai ? "บันทึก " + count + " บรรทัด" : count + AppLanguage.es(" log lines", " líneas de registro"))
+                + (dropped > 0 ? (thai ? " (ตัดที่เก่ากว่าออก " + dropped + ")" : " (" + dropped + AppLanguage.es(" older left out)", " antiguas omitidas)")) : "")
+                + (thai ? " · ดู" : AppLanguage.es(" · view", " · ver")));
+        logRow.setOnClickListener(view -> showLines(host, thai ? "บันทึกที่จะส่ง" : AppLanguage.es("Logs to send", "Registros que se enviarán"), strings(lines), thai));
         content.addView(logRow);
 
         JSONObject mainLogcat = logs == null ? null : logs.optJSONObject("main_logcat");
@@ -968,25 +968,25 @@ public final class ReportPatch {
             JSONArray systemLines = mainLogcat.optJSONArray("lines");
             int systemCount = systemLines == null ? 0 : systemLines.length();
             boolean now = "running".equals(mainLogcat.optString("source"));
-            TextView systemRow = views.action((thai ? "log ระบบของแอป " + systemCount + " บรรทัด" : "App system log: " + systemCount + " lines")
-                    + (now ? (thai ? " (ตอนนี้)" : " (now)") : (thai ? " (ตอนเริ่มครั้งล่าสุด)" : " (from its last start)"))
-                    + (thai ? " · ดู" : " · view"));
+            TextView systemRow = views.action((thai ? "log ระบบของแอป " + systemCount + " บรรทัด" : AppLanguage.es("App system log: ", "Registro de sistema de la app: ") + systemCount + AppLanguage.es(" lines", " líneas"))
+                    + (now ? (thai ? " (ตอนนี้)" : AppLanguage.es(" (now)", " (actual)")) : (thai ? " (ตอนเริ่มครั้งล่าสุด)" : AppLanguage.es(" (from its last start)", " (desde su último inicio)")))
+                    + (thai ? " · ดู" : AppLanguage.es(" · view", " · ver")));
             systemRow.setOnClickListener(view -> showLines(host, thai ? "log ระบบของแอป (คำเตือนและข้อผิดพลาด)"
-                    : "App system log (warnings and errors)", strings(systemLines), thai));
+                    : AppLanguage.es("App system log (warnings and errors)", "Registro de sistema de la app (avisos y errores)"), strings(systemLines), thai));
             content.addView(systemRow);
         }
 
         JSONArray exits = draft.report.optJSONArray("exits");
         if (exits != null && exits.length() > 0) {
-            TextView exitRow = views.action((thai ? "เหตุที่ปิดครั้งล่าสุด " + exits.length() + " รายการ" : "Why the app closed: " + exits.length() + " entries")
-                    + (thai ? " · ดู" : " · view"));
-            exitRow.setOnClickListener(view -> showLines(host, thai ? "เหตุที่แอปปิด" : "Why the app closed", exitLines(exits), thai));
+            TextView exitRow = views.action((thai ? "เหตุที่ปิดครั้งล่าสุด " + exits.length() + " รายการ" : AppLanguage.es("Why the app closed: ", "Motivo del cierre de la app: ") + exits.length() + AppLanguage.es(" entries", " entradas"))
+                    + (thai ? " · ดู" : AppLanguage.es(" · view", " · ver")));
+            exitRow.setOnClickListener(view -> showLines(host, thai ? "เหตุที่แอปปิด" : AppLanguage.es("Why the app closed", "Motivo del cierre de la app"), exitLines(exits), thai));
             content.addView(exitRow);
         }
 
         JSONArray crashes = draft.crashes();
         if (crashes == null || crashes.length() == 0) {
-            content.addView(views.paragraph(thai ? "ไม่มีไฟล์ crash" : "No crash files"));
+            content.addView(views.paragraph(thai ? "ไม่มีไฟล์ crash" : AppLanguage.es("No crash files", "Sin archivos de cierre")));
         } else {
             for (int i = 0; i < crashes.length(); i++) {
                 JSONObject crash = crashes.optJSONObject(i);
@@ -994,9 +994,9 @@ public final class ReportPatch {
                 String name = crash.optString("file_name");
                 JSONArray logcat = crash.optJSONArray("logcat");
                 int logcatLines = logcat == null ? 0 : logcat.length();
-                TextView crashRow = views.action((thai ? "ไฟล์ crash: " : "Crash file: ") + name
-                        + (logcatLines == 0 ? "" : thai ? " + log ระบบ " + logcatLines + " บรรทัด" : " + " + logcatLines + " system log lines")
-                        + (thai ? " · ดู" : " · view"));
+                TextView crashRow = views.action((thai ? "ไฟล์ crash: " : AppLanguage.es("Crash file: ", "Archivo de cierre: ")) + name
+                        + (logcatLines == 0 ? "" : thai ? " + log ระบบ " + logcatLines + " บรรทัด" : " + " + logcatLines + AppLanguage.es(" system log lines", " líneas de registro del sistema"))
+                        + (thai ? " · ดู" : AppLanguage.es(" · view", " · ver")));
                 crashRow.setOnClickListener(view -> {
                     List<String> shown = new ArrayList<>(Arrays.asList(crash.optString("text").split("\n")));
                     if (logcatLines > 0) {
@@ -1016,14 +1016,14 @@ public final class ReportPatch {
         content.addView(views.paragraph(consentText(host, thai)));
 
         builder.setView(root)
-                .setPositiveButton(thai ? "ส่ง" : "Send", null)
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
-                .setNeutralButton(thai ? "ดูข้อมูลทั้งหมด" : "View all data", null);
+                .setPositiveButton(thai ? "ส่ง" : AppLanguage.es("Send", "Enviar"), null)
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
+                .setNeutralButton(thai ? "ดูข้อมูลทั้งหมด" : AppLanguage.es("View all data", "Ver todos los datos"), null);
         M3.Dialog dialog = builder.create();
         dialog.setOnShowListener(shown -> {
             // These buttons keep the preview open.
             dialog.getButton(M3.Dialog.BUTTON_NEUTRAL).setOnClickListener(view -> showLines(host, thai
-                    ? "ข้อมูลที่จะส่ง (ข้อความและการยินยอมเพิ่มตอนกดส่ง)" : "Data to send (comment and consent added at Send)",
+                    ? "ข้อมูลที่จะส่ง (ข้อความและการยินยอมเพิ่มตอนกดส่ง)" : AppLanguage.es("Data to send (comment and consent added at Send)", "Datos que se enviarán (comentario y consentimiento al pulsar Enviar)"),
                     jsonLines(draft.report), thai));
             Button send = dialog.getButton(M3.Dialog.BUTTON_POSITIVE);
             send.setOnClickListener(view -> send(host, dialog, send, draft, comment.getText().toString(), thai));
@@ -1035,24 +1035,24 @@ public final class ReportPatch {
         SpannableStringBuilder text = new SpannableStringBuilder();
         JSONObject app = object(report, "app"), device = object(report, "device"), byd = report.optJSONObject("byd"),
                 battery = object(report, "battery"), ui = object(report, "ui"), window = object(ui, "window");
-        line(text, thai ? "แอป" : "App", app.optString("version_name") + (thai ? " · แพตช์ " : " · patches ") + app.optString("patches_version"));
-        line(text, thai ? "อุปกรณ์" : "Device", device.optString("manufacturer") + " " + device.optString("model")
+        line(text, thai ? "แอป" : AppLanguage.es("App", "Aplicación"), app.optString("version_name") + (thai ? " · แพตช์ " : AppLanguage.es(" · patches ", " · parches ")) + app.optString("patches_version"));
+        line(text, thai ? "อุปกรณ์" : AppLanguage.es("Device", "Dispositivo"), device.optString("manufacturer") + " " + device.optString("model")
                 + " · Android " + device.optString("android_release"));
-        line(text, thai ? "รถ BYD" : "BYD car", byd == null ? (thai ? "ไม่ใช่รถ BYD" : "not a BYD")
-                : byd.isNull("model_id") ? (thai ? "อ่านรหัสรุ่นไม่ได้" : "model id unreadable")
-                : (thai ? "รหัสรุ่น " : "model id ") + byd.optInt("model_id") + ("tested".equals(byd.optString("model_support"))
-                ? (thai ? " · ทดสอบแล้ว" : " · tested") : "reported".equals(byd.optString("model_support"))
-                ? (thai ? " · มีรายงานว่าใช้ได้" : " · reported working") : (thai ? " · ยังไม่ได้ทดสอบ" : " · untested")));
+        line(text, thai ? "รถ BYD" : AppLanguage.es("BYD car", "Coche BYD"), byd == null ? (thai ? "ไม่ใช่รถ BYD" : AppLanguage.es("not a BYD", "no es un BYD"))
+                : byd.isNull("model_id") ? (thai ? "อ่านรหัสรุ่นไม่ได้" : AppLanguage.es("model id unreadable", "ID de modelo no legible"))
+                : (thai ? "รหัสรุ่น " : AppLanguage.es("model id ", "ID de modelo ")) + byd.optInt("model_id") + ("tested".equals(byd.optString("model_support"))
+                ? (thai ? " · ทดสอบแล้ว" : AppLanguage.es(" · tested", " · probado")) : "reported".equals(byd.optString("model_support"))
+                ? (thai ? " · มีรายงานว่าใช้ได้" : AppLanguage.es(" · reported working", " · funcionamiento confirmado por usuarios")) : (thai ? " · ยังไม่ได้ทดสอบ" : AppLanguage.es(" · untested", " · sin probar"))));
         String batteryText = report.isNull("battery") ? "–"
                 : !battery.optBoolean("enabled") ? (thai ? "ปิด" : "off")
-                : !battery.optBoolean("active") ? (thai ? "เปิด · ไม่พบระบบรถ BYD" : "on · no BYD vehicle system")
-                : battery.isNull("soc") ? (thai ? "เปิด · รอข้อมูล" : "on · waiting for data")
-                : String.format(Locale.ROOT, thai ? "เปิด · แบต %.0f%%" : "on · battery %.0f%%", battery.optDouble("soc"));
+                : !battery.optBoolean("active") ? (thai ? "เปิด · ไม่พบระบบรถ BYD" : AppLanguage.es("on · no BYD vehicle system", "activado · sin sistema de vehículo BYD"))
+                : battery.isNull("soc") ? (thai ? "เปิด · รอข้อมูล" : AppLanguage.es("on · waiting for data", "activado · esperando datos"))
+                : String.format(Locale.ROOT, thai ? "เปิด · แบต %.0f%%" : AppLanguage.es("on · battery %.0f%%", "activado · batería %.0f%%"), battery.optDouble("soc"));
         line(text, "BYD battery", batteryText);
         String screen = window.isNull("decor_width_px") ? "–" : window.optInt("decor_width_px") + "×" + window.optInt("decor_height_px");
-        if (window.optBoolean("multi_window")) screen += thai ? " · แบ่งจอ" : " · split screen";
+        if (window.optBoolean("multi_window")) screen += thai ? " · แบ่งจอ" : AppLanguage.es(" · split screen", " · pantalla dividida");
         if (!ui.isNull("density_applied_dpi")) screen += " · " + ui.optInt("density_applied_dpi") + " dpi";
-        line(text, thai ? "หน้าจอ" : "Window", screen);
+        line(text, thai ? "หน้าจอ" : AppLanguage.es("Window", "Ventana"), screen);
         JSONObject safeMode = object(report, "safe_mode"), features = object(safeMode, "features");
         StringBuilder off = new StringBuilder();
         for (Iterator<String> keys = features.keys(); keys.hasNext(); ) {
@@ -1061,8 +1061,8 @@ public final class ReportPatch {
             if (off.length() > 0) off.append(", ");
             off.append(featureName(feature, thai));
         }
-        line(text, thai ? "ฟีเจอร์ที่ปิด" : "Features off", (safeMode.optBoolean("automatic") ? "safe mode · " : "")
-                + (off.length() == 0 ? (thai ? "ไม่มี" : "none") : off));
+        line(text, thai ? "ฟีเจอร์ที่ปิด" : AppLanguage.es("Features off", "Funciones desactivadas"), (safeMode.optBoolean("automatic") ? AppLanguage.es("safe mode · ", "modo seguro · ") : "")
+                + (off.length() == 0 ? (thai ? "ไม่มี" : AppLanguage.es("none", "ninguno")) : off));
         return text;
     }
 
@@ -1075,19 +1075,19 @@ public final class ReportPatch {
             text.append(redactionName(key, thai)).append(' ').append(count);
         }
         if (text.length() == 0) return thai ? "ไม่พบตำแหน่ง ลิงก์แผนที่ อีเมล VIN IP หรือเลขรหัสยาวที่ต้องลบ"
-                : "No locations, map links, e-mail addresses, VINs, IP addresses or long ID numbers to remove.";
-        return (thai ? "ลบออกบนเครื่องนี้แล้ว: " : "Removed on this device: ") + text;
+                : AppLanguage.es("No locations, map links, e-mail addresses, VINs, IP addresses or long ID numbers to remove.", "No hay ubicaciones, enlaces de mapa, correos, VIN, IP ni identificadores largos que eliminar.");
+        return (thai ? "ลบออกบนเครื่องนี้แล้ว: " : AppLanguage.es("Removed on this device: ", "Eliminados en este dispositivo: ")) + text;
     }
 
     private static String redactionName(String key, boolean thai) {
         switch (key) {
             case "coordinates": return thai ? "พิกัด" : "coordinates";
-            case "map_links": return thai ? "ลิงก์แผนที่" : "map links";
-            case "url_queries": return thai ? "ค่าใน URL" : "URL queries";
-            case "send_to_car_extras": return thai ? "ข้อมูล Send to car" : "Send to car data";
-            case "emails": return thai ? "อีเมล" : "e-mail addresses";
+            case "map_links": return thai ? "ลิงก์แผนที่" : AppLanguage.es("map links", "enlaces de mapas");
+            case "url_queries": return thai ? "ค่าใน URL" : AppLanguage.es("URL queries", "consultas de URL");
+            case "send_to_car_extras": return thai ? "ข้อมูล Send to car" : AppLanguage.es("Send to car data", "datos de Enviar al coche");
+            case "emails": return thai ? "อีเมล" : AppLanguage.es("e-mail addresses", "direcciones de correo");
             case "vins": return "VIN";
-            case "long_ids": return thai ? "เลขรหัสยาว" : "long ID numbers";
+            case "long_ids": return thai ? "เลขรหัสยาว" : AppLanguage.es("long ID numbers", "identificadores largos");
             default: return "IP";
         }
     }
@@ -1102,7 +1102,7 @@ public final class ReportPatch {
      */
     private static CharSequence consentText(Context context, boolean thai) {
         SpannableStringBuilder text = new SpannableStringBuilder();
-        String heading = thai ? "ส่งรายงานปัญหาให้ผู้พัฒนาแพตช์" : "Send a problem report to the patch developer";
+        String heading = thai ? "ส่งรายงานปัญหาให้ผู้พัฒนาแพตช์" : AppLanguage.es("Send a problem report to the patch developer", "Enviar un informe del problema al desarrollador del parche");
         text.append(heading);
         text.setSpan(new StyleSpan(Typeface.BOLD), 0, heading.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.append('\n').append(thai
@@ -1121,25 +1121,25 @@ public final class ReportPatch {
                 + " ไม่บันทึก IP ไว้กับรายงาน\n"
                 + "ลบรายงานได้ทุกเมื่อที่ " + reportPlace(context, true) + " หรือแจ้งรหัสรายงานที่ GitHub Issues ของโปรเจกต์\n"
                 + "กด \"ส่ง\" เพื่อยินยอม"
-                : "Sent: app and patch versions, device and Android version, memory page size, the car platform (Android"
-                + " Automotive, car SDKs, system libraries), BYD model id and head unit software version, BYD battery"
-                + " with drive summaries (times, distance, speeds, energy, temperatures, climb), Maps' battery-on-arrival forecasts"
-                + " (with the distance and time left), A/C state, battery current, voltage and power, and the car's split of the trip energy,"
-                + " headlight and window state, the extra features' settings, which Maps features Google turned on or off, other apps that may interfere (Google Maps, Google Play"
-                + " services, the older MicroG-RE), whether the app and Morphe MicroG are exempt from battery optimization, how many push tokens the app"
-                + " holds and how old the newest is (not the tokens), the network type and whether it reaches the internet (no"
-                + " Wi-Fi name or IP address), when the head unit booted and how long it slept, the app's own logs from the last 3 days at most, the warning and error lines the app's main"
-                + " process wrote to the system log (Google's Maps code included, even without a crash), crash files (if"
-                + " any) with the same lines from the crashed process, why the app's processes last closed (Android 11"
-                + " and newer), and your"
-                + " comment.\n"
-                + "Locations, coordinates, map links, e-mail addresses, VINs, IP addresses and long ID numbers were removed"
-                + " on this device before the preview above.\n"
-                + "Used only to fix this app. Stored on Cloudflare (possibly outside Thailand) for 14 days, then deleted"
-                + " automatically. Your IP address is not stored with the report.\n"
-                + "Delete it any time in " + reportPlace(context, false) + ", or send the report ID through the project's"
-                + " GitHub Issues.\n"
-                + "Tap \"Send\" to agree.");
+                : AppLanguage.es("Sent: app and patch versions, device and Android version, memory page size, the car platform (Android", "Se envían: versiones de la aplicación y parches, dispositivo y versión de Android, tamaño de página de memoria, plataforma del coche (Android")
+                + AppLanguage.es(" Automotive, car SDKs, system libraries), BYD model id and head unit software version, BYD battery", " Automotive, SDK del coche, bibliotecas del sistema), ID de modelo BYD y versión del sistema multimedia, batería BYD")
+                + AppLanguage.es(" with drive summaries (times, distance, speeds, energy, temperatures, climb), Maps' battery-on-arrival forecasts", " con resúmenes de viaje (tiempos, distancia, velocidades, energía, temperaturas, desnivel), previsiones de batería al llegar de Maps")
+                + AppLanguage.es(" (with the distance and time left), A/C state, battery current, voltage and power, and the car's split of the trip energy,", " (con distancia y tiempo restantes), estado de climatización, corriente, tensión y potencia de batería, reparto de energía del viaje,")
+                + AppLanguage.es(" headlight and window state, the extra features' settings, which Maps features Google turned on or off, other apps that may interfere (Google Maps, Google Play", " estado de faros y ventanas, ajustes de funciones adicionales, funciones de Maps activadas o desactivadas por Google, otras apps que pueden interferir (Google Maps, Google Play")
+                + AppLanguage.es(" services, the older MicroG-RE), whether the app and Morphe MicroG are exempt from battery optimization, how many push tokens the app", " Services, MicroG-RE anterior), si la app y Morphe MicroG están exentos de optimización de batería, cuántos tokens de notificaciones tiene la app")
+                + AppLanguage.es(" holds and how old the newest is (not the tokens), the network type and whether it reaches the internet (no", " y la antigüedad del más reciente (no los tokens), tipo de red y acceso a internet (sin")
+                + AppLanguage.es(" Wi-Fi name or IP address), when the head unit booted and how long it slept, the app's own logs from the last 3 days at most, the warning and error lines the app's main", " nombre Wi-Fi ni dirección IP), cuándo se inició el sistema multimedia y cuánto duró la suspensión, registros propios de la app de los últimos 3 días como máximo, avisos y errores que el proceso principal")
+                + AppLanguage.es(" process wrote to the system log (Google's Maps code included, even without a crash), crash files (if", " escribió en el registro del sistema (incluido el código de Google Maps, incluso sin cierre), archivos de cierre (si")
+                + AppLanguage.es(" any) with the same lines from the crashed process, why the app's processes last closed (Android 11", " existen) con las mismas líneas del proceso que falló, por qué se cerraron los procesos de la app (Android 11")
+                + AppLanguage.es(" and newer), and your", " y superior), y tu")
+                + AppLanguage.es(" comment.\n", " comentario.\n")
+                + AppLanguage.es("Locations, coordinates, map links, e-mail addresses, VINs, IP addresses and long ID numbers were removed", "Las ubicaciones, coordenadas, enlaces de mapa, correos, VIN, direcciones IP e identificadores largos se eliminaron")
+                + AppLanguage.es(" on this device before the preview above.\n", " en este dispositivo antes de la vista previa anterior.\n")
+                + AppLanguage.es("Used only to fix this app. Stored on Cloudflare (possibly outside Thailand) for 14 days, then deleted", "Uso exclusivo para corregir esta app. Se almacena en Cloudflare (posiblemente fuera de Tailandia) 14 días y después se elimina")
+                + AppLanguage.es(" automatically. Your IP address is not stored with the report.\n", " automáticamente. Tu dirección IP no se guarda con el informe.\n")
+                + AppLanguage.es("Delete it any time in ", "Elimínalo en cualquier momento en ") + reportPlace(context, false) + AppLanguage.es(", or send the report ID through the project's", ", o envía el ID del informe a través de las")
+                + AppLanguage.es(" GitHub Issues.\n", " incidencias de GitHub del proyecto.\n")
+                + AppLanguage.es("Tap \"Send\" to agree.", "Pulsa «Enviar» para aceptar."));
         return text;
     }
 
@@ -1154,16 +1154,16 @@ public final class ReportPatch {
                 byte[] body = ReportBuilder.finish(draft, comment, thai);
                 if (body == null) {
                     problem = thai ? "รายงานใหญ่เกินแม้ตัดบันทึกออกแล้ว ลดข้อความแล้วลองอีกครั้ง"
-                            : "The report is too large even without its logs. Shorten the comment and try again.";
+                            : AppLanguage.es("The report is too large even without its logs. Shorten the comment and try again.", "El informe es demasiado grande incluso sin registros. Acorta el comentario y vuelve a intentarlo.");
                 } else {
                     JSONObject appInfo = object(draft.report, "app");
                     queued = ReportStore.enqueue(app, body, draft.crash, text(appInfo, "patches_version"), text(appInfo, "version_name"));
                     problem = queued != null ? null : thai ? "บันทึกรายงานไม่ได้ หรือรอส่งครบ " + ReportStore.MAX_QUEUED + " รายงานแล้ว"
-                            : "The report could not be saved, or " + ReportStore.MAX_QUEUED + " reports are waiting already.";
+                            : AppLanguage.es("The report could not be saved, or ", "No se pudo guardar el informe, o ") + ReportStore.MAX_QUEUED + AppLanguage.es(" reports are waiting already.", " informes ya están pendientes.");
                 }
             } catch (JSONException | RuntimeException error) {
                 ReportLog.w(TAG, "report not finished", error);
-                problem = thai ? "สร้างรายงานไม่ได้ ลองอีกครั้ง" : "The report could not be made. Try again.";
+                problem = thai ? "สร้างรายงานไม่ได้ ลองอีกครั้ง" : AppLanguage.es("The report could not be made. Try again.", "No se pudo crear el informe. Inténtalo de nuevo.");
             }
             ReportStore.Entry entry = queued;
             String failure = problem;
@@ -1198,8 +1198,8 @@ public final class ReportPatch {
         content.addView(status);
         content.addView(id);
         content.addView(note);
-        builder.setView(content).setPositiveButton(thai ? "ปิดหน้าต่าง" : "Close", null)
-                .setNeutralButton(thai ? "QR สำหรับคุยกับผู้พัฒนา" : "QR code to talk", null);
+        builder.setView(content).setPositiveButton(thai ? "ปิดหน้าต่าง" : AppLanguage.es("Close", "Cerrar"), null)
+                .setNeutralButton(thai ? "QR สำหรับคุยกับผู้พัฒนา" : AppLanguage.es("QR code to talk", "Código QR para conversar"), null);
         M3.Dialog dialog = builder.create();
         // Creates the buttons now, so the QR button is hidden or shown before the first frame.
         dialog.create();
@@ -1220,24 +1220,24 @@ public final class ReportPatch {
             id.setVisibility(sent ? View.VISIBLE : View.GONE);
             if (qr != null) qr.setVisibility(sentEntry[0] != null ? View.VISIBLE : View.GONE);
             if (entry == null) {
-                status.setText(thai ? "ลบรายงานแล้ว" : "The report was deleted.");
+                status.setText(thai ? "ลบรายงานแล้ว" : AppLanguage.es("The report was deleted.", "El informe se ha eliminado."));
                 note.setText("");
             } else if (sent) {
-                status.setText(thai ? "ส่งแล้ว · รหัสรายงาน" : "Sent · report ID");
+                status.setText(thai ? "ส่งแล้ว · รหัสรายงาน" : AppLanguage.es("Sent · report ID", "Enviado · ID del informe"));
                 id.setText(entry.id);
                 note.setText(entry.deleteToken != null
                         ? (thai ? "อยากเล่าเพิ่มหรืออ่านคำตอบของผู้พัฒนา กด QR สำหรับคุยกับผู้พัฒนา แล้วสแกนด้วยมือถือ"
                         + " รายงานลบอัตโนมัติ 14 วันหลังข้อความล่าสุด"
-                        : "To add details or read the developer's reply, tap QR code to talk and scan it with your phone."
-                        + " The server deletes the report 14 days after its last message.")
+                        : AppLanguage.es("To add details or read the developer's reply, tap QR code to talk and scan it with your phone.", "Para añadir detalles o leer la respuesta del desarrollador, pulsa Código QR para conversar y escanéalo con el móvil.")
+                        + AppLanguage.es(" The server deletes the report 14 days after its last message.", " El servidor elimina el informe 14 días después del último mensaje."))
                         : (thai ? "กด QR สำหรับคุยกับผู้พัฒนา แล้วสแกนด้วยมือถือ จะได้ issue ที่ GitHub ที่กรอกรหัสนี้ไว้ให้"
                         + " รายงานลบอัตโนมัติใน 14 วัน"
-                        : "Tap QR code to talk and scan it with your phone to open a GitHub issue with this ID filled in."
-                        + " The report is deleted automatically after 14 days."));
+                        : AppLanguage.es("Tap QR code to talk and scan it with your phone to open a GitHub issue with this ID filled in.", "Pulsa Código QR para conversar y escanéalo con el móvil para abrir una incidencia de GitHub con este ID.")
+                        + AppLanguage.es(" The report is deleted automatically after 14 days.", " El informe se elimina automáticamente tras 14 días.")));
             } else if (ReportStore.QUEUED.equals(entry.state)) {
-                status.setText(entry.attempts == 0 ? (thai ? "กำลังส่ง…" : "Sending…") : stateText(entry, thai));
+                status.setText(entry.attempts == 0 ? (thai ? "กำลังส่ง…" : AppLanguage.es("Sending…", "Enviando…")) : stateText(entry, thai));
                 note.setText(thai ? "แอปส่งเองเมื่อมีอินเทอร์เน็ตขณะเปิดแอปอยู่ ปิดหน้าต่างนี้ได้"
-                        : "The app sends it when it has internet while it is open. You can close this.");
+                        : AppLanguage.es("The app sends it when it has internet while it is open. You can close this.", "La aplicación lo envía cuando tiene internet y está abierta. Puedes cerrar esta ventana."));
             } else {
                 status.setText(stateText(entry, thai));
                 note.setText("");
@@ -1292,7 +1292,7 @@ public final class ReportPatch {
                 return row;
             }
         });
-        builder.setView(list).setPositiveButton(thai ? "ปิดหน้าต่าง" : "Close", null).show();
+        builder.setView(list).setPositiveButton(thai ? "ปิดหน้าต่าง" : AppLanguage.es("Close", "Cerrar"), null).show();
     }
 
     private static void message(Activity host, String text) {

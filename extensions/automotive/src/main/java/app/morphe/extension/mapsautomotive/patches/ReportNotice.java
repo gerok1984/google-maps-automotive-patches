@@ -23,18 +23,18 @@ final class ReportNotice {
 
     static void crash(Context context, boolean safeModeStarts) {
         boolean thai = UiDensityPatch.isThai(context);
-        post(context, thai ? "แอปปิดตัวผิดปกติ" : "The app closed unexpectedly", safeModeStarts
+        post(context, thai ? "แอปปิดตัวผิดปกติ" : AppLanguage.es("The app closed unexpectedly", "La aplicación se cerró inesperadamente"), safeModeStarts
                 ? (thai ? "เด้ง 2 ครั้งใน 10 นาที เปิดครั้งหน้าจะอยู่ใน safe mode (ปิดฟีเจอร์เสริม) แตะเพื่อส่งรายงาน"
-                : "It crashed twice in 10 minutes, so it starts in safe mode (extra features off). Tap to send a report.")
+                : AppLanguage.es("It crashed twice in 10 minutes, so it starts in safe mode (extra features off). Tap to send a report.", "Se cerró dos veces en 10 minutos, por lo que se inicia en modo seguro (funciones adicionales desactivadas). Pulsa para enviar un informe."))
                 : (thai ? "แตะเพื่อส่งรายงานปัญหา คุณจะเห็นข้อมูลทั้งหมดก่อนส่ง"
-                : "Tap to send a problem report. You see everything before it is sent."));
+                : AppLanguage.es("Tap to send a problem report. You see everything before it is sent.", "Pulsa para enviar un informe del problema. Podrás revisar todo antes de enviarlo.")));
     }
 
     static void safeMode(Context context) {
         boolean thai = UiDensityPatch.isThai(context);
-        post(context, thai ? "อยู่ใน safe mode" : "Safe mode is on", thai
+        post(context, thai ? "อยู่ใน safe mode" : AppLanguage.es("Safe mode is on", "Modo seguro activado"), thai
                 ? "ฟีเจอร์เสริมปิดอยู่หลังเด้ง 2 ครั้ง แตะเพื่อส่งรายงาน หรือเปิดฟีเจอร์กลับ"
-                : "Extra features are off after 2 crashes. Tap to send a report or turn them back on.");
+                : AppLanguage.es("Extra features are off after 2 crashes. Tap to send a report or turn them back on.", "Tras 2 cierres se han desactivado las funciones adicionales. Pulsa para enviar un informe o reactivarlas."));
     }
 
     static void cancel(Context context) {
@@ -52,7 +52,7 @@ final class ReportNotice {
             if (manager == null) return;
             boolean thai = UiDensityPatch.isThai(context);
             NotificationChannel channel = new NotificationChannel(CHANNEL,
-                    thai ? "ปัญหาของแอป" : "App problems", NotificationManager.IMPORTANCE_DEFAULT);
+                    thai ? "ปัญหาของแอป" : AppLanguage.es("App problems", "Problemas de la aplicación"), NotificationManager.IMPORTANCE_DEFAULT);
             channel.setSound(null, null);
             channel.enableVibration(false);
             manager.createNotificationChannel(channel);

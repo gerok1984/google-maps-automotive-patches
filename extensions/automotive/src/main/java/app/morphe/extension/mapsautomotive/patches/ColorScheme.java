@@ -741,21 +741,21 @@ public final class ColorScheme {
 
     /** Injection point: the row title. */
     public static String getSettingsTitle(Context context) {
-        return UiDensityPatch.isThai(context) ? "สีกลางวัน/กลางคืน" : "Day/night colors";
+        return UiDensityPatch.isThai(context) ? "สีกลางวัน/กลางคืน" : AppLanguage.es("Day/night colors", "Colores día/noche");
     }
 
     /** Injection point: the row subtitle, the current choice. */
     public static String getSettingsSummary(Context context) {
         boolean thai = UiDensityPatch.isThai(context);
         if (!SafeMode.on(context, SafeMode.COLOR_SCHEME)) {
-            return (thai ? "ใช้สีของ Maps ชั่วคราว (เปิดคืนใน " : "Maps' colors for now (back on in ")
+            return (thai ? "ใช้สีของ Maps ชั่วคราว (เปิดคืนใน " : AppLanguage.es("Maps' colors for now (back on in ", "Colores de Maps temporalmente (reactivar en "))
                     + ReportPatch.reportPlace(context, thai) + ")";
         }
         // The row is built once per Settings screen, so it names the choice, not the colors at that moment.
         String chosen = stored(context);
         int[] window = storedTimes(context);
         if (AUTO.equals(chosen) && lightsGivenUp) {
-            return rowLabel(AUTO, thai, window) + " · " + (thai ? "อ่านไฟหน้าไม่ได้ ใช้สีของ Maps" : "headlights unreadable, Maps' colors");
+            return rowLabel(AUTO, thai, window) + " · " + (thai ? "อ่านไฟหน้าไม่ได้ ใช้สีของ Maps" : AppLanguage.es("headlights unreadable, Maps' colors", "Luces no disponibles; colores de Maps"));
         }
         return rowLabel(chosen, thai, window);
     }
@@ -801,7 +801,7 @@ public final class ColorScheme {
                     if (CHOICES[which].equals(current)) return;
                     choose(host, CHOICES[which], null, container, shown);
                 })
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
     }
 
@@ -813,25 +813,25 @@ public final class ColorScheme {
         if (host.isFinishing() || host.isDestroyed()) return;
         boolean thai = UiDensityPatch.isThai(host);
         String[] rows = {
-                (thai ? "สีกลางคืนตั้งแต่ " : "Night colors from ") + hhmm(nightFrom),
-                (thai ? "สีกลางวันตั้งแต่ " : "Day colors from ") + hhmm(dayFrom),
+                (thai ? "สีกลางคืนตั้งแต่ " : AppLanguage.es("Night colors from ", "Colores nocturnos desde ")) + hhmm(nightFrom),
+                (thai ? "สีกลางวันตั้งแต่ " : AppLanguage.es("Day colors from ", "Colores diurnos desde ")) + hhmm(dayFrom),
         };
         new M3.Builder(host)
-                .setTitle(thai ? "อัตโนมัติ (ตามเวลา)" : "Auto (time)")
+                .setTitle(thai ? "อัตโนมัติ (ตามเวลา)" : AppLanguage.es("Auto (time)", "Automático (hora)"))
                 .setItems(rows, (dialog, which) -> pickTime(host, container, shown, nightFrom, dayFrom, which == 0))
-                .setPositiveButton(thai ? "บันทึก" : "Save", (dialog, which) -> {
+                .setPositiveButton(thai ? "บันทึก" : AppLanguage.es("Save", "Guardar"), (dialog, which) -> {
                     if (validTimes(nightFrom, dayFrom)) {
                         choose(host, TIME, new int[]{nightFrom, dayFrom}, container, shown);
                         return;
                     }
                     new M3.Builder(host)
                             .setMessage(thai ? "เวลาเริ่มสีกลางคืนกับสีกลางวันต้องไม่ตรงกัน"
-                                    : "Night colors and day colors cannot start at the same time.")
-                            .setPositiveButton(thai ? "ตกลง" : "OK", null)
+                                    : AppLanguage.es("Night colors and day colors cannot start at the same time.", "Los colores de día y noche no pueden comenzar a la misma hora."))
+                            .setPositiveButton(thai ? "ตกลง" : AppLanguage.es("OK", "Aceptar"), null)
                             .setOnDismissListener(message -> showTimes(host, container, shown, nightFrom, dayFrom))
                             .show();
                 })
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
     }
 
@@ -860,12 +860,12 @@ public final class ColorScheme {
         String[] hours = new String[24];
         for (int hour = 0; hour < hours.length; hour++) hours[hour] = hhmm(hour * 60);
         new M3.Builder(host)
-                .setTitle(night ? (thai ? "สีกลางคืนตั้งแต่" : "Night colors from") : (thai ? "สีกลางวันตั้งแต่" : "Day colors from"))
+                .setTitle(night ? (thai ? "สีกลางคืนตั้งแต่" : AppLanguage.es("Night colors from", "Colores nocturnos desde")) : (thai ? "สีกลางวันตั้งแต่" : AppLanguage.es("Day colors from", "Colores diurnos desde")))
                 .setSingleChoiceItems(hours, (night ? nightFrom : dayFrom) / 60, (dialog, which) -> {
                     dialog.dismiss();
                     showTimes(host, container, shown, night ? which * 60 : nightFrom, night ? dayFrom : which * 60);
                 })
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", (dialog, which) -> dialog.cancel())
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), (dialog, which) -> dialog.cancel())
                 .setOnCancelListener(dialog -> showTimes(host, container, shown, nightFrom, dayFrom))
                 .show();
     }
@@ -900,9 +900,9 @@ public final class ColorScheme {
                 .setMessage(thai
                         ? "บันทึกแล้ว จะใช้" + choiceLabel(chosen, true, shownTimes) + " เมื่อเปิดสีกลางวัน/กลางคืนอีกครั้งใน "
                         + ReportPatch.reportPlace(activity, true)
-                        : "Saved. " + choiceLabel(chosen, false, shownTimes) + " is used once Day/night colors is switched on again in "
+                        : AppLanguage.es("Saved. ", "Guardado. ") + choiceLabel(chosen, false, shownTimes) + AppLanguage.es(" is used once Day/night colors is switched on again in ", " se usará al volver a activar Colores día/noche en ")
                         + ReportPatch.reportPlace(activity, false) + ".")
-                .setPositiveButton(thai ? "ตกลง" : "OK", null)
+                .setPositiveButton(thai ? "ตกลง" : AppLanguage.es("OK", "Aceptar"), null)
                 .show();
     }
 
@@ -986,19 +986,19 @@ public final class ColorScheme {
     /** The chooser's and the row's name of a choice; Auto (time) with its times ([window]). */
     /** The Settings row's short form of {@link #choiceLabel}. */
     static String rowLabel(String chosen, boolean thai, int[] window) {
-        if (SYSTEM.equals(chosen)) return thai ? "ตามระบบ" : "System";
-        if (TIME.equals(chosen)) return (thai ? "ตามเวลา · " : "By time · ") + span(window);
+        if (SYSTEM.equals(chosen)) return thai ? "ตามระบบ" : AppLanguage.es("System", "Sistema");
+        if (TIME.equals(chosen)) return (thai ? "ตามเวลา · " : AppLanguage.es("By time · ", "Por horario · ")) + span(window);
         if (DAY.equals(chosen) || NIGHT.equals(chosen)) return choiceLabel(chosen, thai, window);
-        return thai ? "ตามไฟหน้า" : "By headlights";
+        return thai ? "ตามไฟหน้า" : AppLanguage.es("By headlights", "Según los faros");
     }
 
     static String choiceLabel(String chosen, boolean thai, int[] window) {
-        if (DAY.equals(chosen)) return thai ? "กลางวัน" : "Day";
-        if (NIGHT.equals(chosen)) return thai ? "กลางคืน" : "Night";
-        if (SYSTEM.equals(chosen)) return thai ? "ตามระบบ (กลางวัน/กลางคืนของจอ)" : "System (head unit day/night)";
+        if (DAY.equals(chosen)) return thai ? "กลางวัน" : AppLanguage.es("Day", "Día");
+        if (NIGHT.equals(chosen)) return thai ? "กลางคืน" : AppLanguage.es("Night", "Noche");
+        if (SYSTEM.equals(chosen)) return thai ? "ตามระบบ (กลางวัน/กลางคืนของจอ)" : AppLanguage.es("System (head unit day/night)", "Sistema (día/noche del coche)");
         if (TIME.equals(chosen)) {
-            return thai ? "อัตโนมัติ (ตามเวลา) · กลางคืน " + span(window) : "Auto (time) · night " + span(window);
+            return thai ? "อัตโนมัติ (ตามเวลา) · กลางคืน " + span(window) : AppLanguage.es("Auto (time) · night ", "Automático (hora) · noche ") + span(window);
         }
-        return thai ? "อัตโนมัติ (ตามไฟหน้า)" : "Auto (headlights)";
+        return thai ? "อัตโนมัติ (ตามไฟหน้า)" : AppLanguage.es("Auto (headlights)", "Automático (faros)");
     }
 }

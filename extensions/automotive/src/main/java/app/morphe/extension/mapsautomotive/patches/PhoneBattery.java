@@ -306,42 +306,42 @@ public final class PhoneBattery {
 
     private static String ago(long at, boolean thai) {
         long seconds = Math.max(0, (SystemClock.elapsedRealtime() - at) / 1000);
-        return seconds < 120 ? (thai ? seconds + " วินาทีก่อน" : seconds + " s ago")
-                : (thai ? seconds / 60 + " นาทีก่อน" : seconds / 60 + " min ago");
+        return seconds < 120 ? (thai ? seconds + " วินาทีก่อน" : seconds + AppLanguage.es(" s ago", " s atrás"))
+                : (thai ? seconds / 60 + " นาทีก่อน" : seconds / 60 + AppLanguage.es(" min ago", " min atrás"));
     }
 
     /** The dialog's status under the switch: the percentage, then the energy model on a second line. */
     static String status(Context context, boolean thai) {
-        if (!isOn(context)) return thai ? "ปิด" : "Off";
+        if (!isOn(context)) return thai ? "ปิด" : AppLanguage.es("Off", "Desactivado");
         return percentStatus(thai) + "\n" + modelStatus(thai);
     }
 
     private static String percentStatus(boolean thai) {
         long at = lastCheckAt;
-        if (at == 0 || !lastShared) return thai ? "เปิด · รอ Maps ส่งข้อมูลรถรอบถัดไป" : "On · waiting for Maps' next upload";
+        if (at == 0 || !lastShared) return thai ? "เปิด · รอ Maps ส่งข้อมูลรถรอบถัดไป" : AppLanguage.es("On · waiting for Maps' next upload", "Activado · esperando el próximo envío de Maps");
         double soc = lastSoc;
         String ago = ago(at, thai);
         if (Double.isNaN(soc)) {
             return thai ? "เปิด · รอบล่าสุด Maps ยังไม่มีระดับแบต จะลองใหม่ (" + ago + ")"
-                    : "On · Maps had no battery level at its last upload and tries again (" + ago + ")";
+                    : AppLanguage.es("On · Maps had no battery level at its last upload and tries again (", "Activado · Maps no tenía nivel de batería en el último envío y volverá a intentarlo (") + ago + ")";
         }
         return thai ? "เปิด · ใส่ " + (int) soc + "% ในข้อมูลรถรอบล่าสุดของ Maps (" + ago + ")"
-                : "On · " + (int) soc + "% in Maps' last upload (" + ago + ")";
+                : AppLanguage.es("On · ", "Activado · ") + (int) soc + AppLanguage.es("% in Maps' last upload (", "% en el último envío de Maps (") + ago + ")";
     }
 
     private static String modelStatus(boolean thai) {
         long at = lastModelAt;
         if (at == 0 || !lastModelShared) {
             return thai ? "โมเดลพลังงาน: Maps จะส่งตอนเปิดแอปครั้งถัดไป หรือภายใน 2 ชั่วโมง"
-                    : "Energy model: Maps sends it at its next start, or within 2 hours";
+                    : AppLanguage.es("Energy model: Maps sends it at its next start, or within 2 hours", "Modelo energético: Maps lo envía al próximo inicio o en un plazo de 2 horas");
         }
         String ago = ago(at, thai);
         if (lastModelPending) {
             return thai ? "โมเดลพลังงาน: Maps ยังไม่มีโมเดล จะลองใหม่ใน 2 นาที (" + ago + ")"
-                    : "Energy model: Maps had none yet and tries again in 2 minutes (" + ago + ")";
+                    : AppLanguage.es("Energy model: Maps had none yet and tries again in 2 minutes (", "Modelo energético: Maps aún no tenía datos y volverá a intentarlo en 2 minutos (") + ago + ")";
         }
         return thai ? "โมเดลพลังงาน: อยู่ในข้อมูลที่ Maps ส่งรอบล่าสุด (" + ago + ")"
-                : "Energy model: in Maps' last upload (" + ago + ")";
+                : AppLanguage.es("Energy model: in Maps' last upload (", "Modelo energético: en el último envío de Maps (") + ago + ")";
     }
 
     /** For the problem report (main process): the switch and Maps' checks in this process. */

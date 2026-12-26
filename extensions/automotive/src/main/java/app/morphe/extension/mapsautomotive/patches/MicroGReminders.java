@@ -56,7 +56,7 @@ public final class MicroGReminders {
 
     /** Injection point: the row title. */
     public static String getSettingsTitle(Context context) {
-        return UiDensityPatch.isThai(context) ? "เตือนตั้งค่า Morphe MicroG" : "Morphe MicroG reminder";
+        return UiDensityPatch.isThai(context) ? "เตือนตั้งค่า Morphe MicroG" : AppLanguage.es("Morphe MicroG reminder", "Aviso de Morphe MicroG");
     }
 
     /** Injection point: the row subtitle, the state. */
@@ -66,8 +66,8 @@ public final class MicroGReminders {
 
     // Both texts are this row's alone: the row's subtitle is found by its text among all rows (another row's "Off").
     private static String summary(boolean thai, boolean on) {
-        return on ? (thai ? "เตือนตอนเปิด Maps" : "Shown when Maps starts")
-                : (thai ? "ไม่เตือนตอนเปิด Maps" : "Not shown when Maps starts");
+        return on ? (thai ? "เตือนตอนเปิด Maps" : AppLanguage.es("Shown when Maps starts", "Visible al iniciar Maps"))
+                : (thai ? "ไม่เตือนตอนเปิด Maps" : AppLanguage.es("Not shown when Maps starts", "Oculto al iniciar Maps"));
     }
 
     /** Injection point: the row's click action. */
@@ -87,8 +87,8 @@ public final class MicroGReminders {
         boolean before = whitelistReminder(host);
         String[] labels = {
                 thai ? "เตือน (ค่าเริ่มต้น) · เมื่อ Morphe MicroG ไม่อยู่ใน whitelist แบต"
-                        : "Show (default) · when Morphe MicroG is not on the battery whitelist",
-                thai ? "ไม่เตือน" : "Don't show",
+                        : AppLanguage.es("Show (default) · when Morphe MicroG is not on the battery whitelist", "Mostrar (predeterminado) · si Morphe MicroG no está exento de las restricciones de batería"),
+                thai ? "ไม่เตือน" : AppLanguage.es("Don't show", "No mostrar"),
         };
         new M3.Builder(host)
                 .setTitle(getSettingsTitle(host))
@@ -102,7 +102,7 @@ public final class MicroGReminders {
                             summary(thai, before));
                     if (row != null) row.setText(summary(thai, after));
                 })
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
     }
 

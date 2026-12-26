@@ -237,21 +237,21 @@ public final class UiDensityPatch {
 
     /** Injection point: the row title. */
     public static String getSettingsTitle(Context context) {
-        return isThai(context) ? "ขนาดการแสดงผล" : "Display size";
+        return isThai(context) ? "ขนาดการแสดงผล" : AppLanguage.es("Display size", "Tamaño de pantalla");
     }
 
     /** Injection point: the row subtitle, the current choice. */
     public static String getSettingsSummary(Context context) {
         if (!SafeMode.on(context, SafeMode.UI_DENSITY)) {
             boolean thai = isThai(context);
-            return (thai ? "ใช้ขนาดของระบบชั่วคราว (เปิดคืนใน " : "System size for now (back on in ")
+            return (thai ? "ใช้ขนาดของระบบชั่วคราว (เปิดคืนใน " : AppLanguage.es("System size for now (back on in ", "Tamaño del sistema temporalmente (reactivar en "))
                     + ReportPatch.reportPlace(context, thai) + ")";
         }
         String label = describedLabel(context, getTargetDensityDpi(context), true);
         // Settings shown on a display whose owner set its density (a launcher's): the choice does not apply there.
         int other = ownerDensity(context);
         if (other <= 0) return label;
-        return label + (isThai(context) ? " · จอนี้ใช้ " + other + " dpi ของจอเอง" : " · this screen uses its own " + other + " dpi");
+        return label + (isThai(context) ? " · จอนี้ใช้ " + other + " dpi ของจอเอง" : AppLanguage.es(" · this screen uses its own ", " · esta pantalla usa sus propios ") + other + " dpi");
     }
 
     /**
@@ -283,7 +283,7 @@ public final class UiDensityPatch {
                     dialog.dismiss();
                     if (CHOICES[which] != current) confirmRestart(host, CHOICES[which]);
                 })
-                .setNegativeButton(isThai(host) ? "ยกเลิก" : "Cancel", null)
+                .setNegativeButton(isThai(host) ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
     }
 
@@ -295,22 +295,22 @@ public final class UiDensityPatch {
                 .setTitle(getSettingsTitle(activity))
                 .setMessage(thai
                         ? "Maps จะเริ่มใหม่เพื่อใช้ " + label + " การนำทางที่กำลังทำงานจะหยุด"
-                        : "Maps restarts to use " + label + ". Active navigation stops.")
-                .setPositiveButton(thai ? "เริ่มใหม่" : "Restart", (dialog, which) -> {
+                        : AppLanguage.es("Maps restarts to use ", "Maps se reiniciará para usar ") + label + AppLanguage.es(". Active navigation stops.", ". La navegación activa se detendrá."))
+                .setPositiveButton(thai ? "เริ่มใหม่" : AppLanguage.es("Restart", "Reiniciar"), (dialog, which) -> {
                     // commit, not apply: the process exits right after.
                     boolean saved = activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
                             .edit().putInt(KEY_DENSITY_DPI, densityDpi).commit();
                     ReportLog.i(TAG, "UI density set to " + densityDpi + " (saved " + saved + "), restarting");
                     Utils.restartApp(activity);
                 })
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
     }
 
     private static String choiceLabel(Context context, int densityDpi) {
         if (densityDpi > 0) return densityDpi + " dpi";
         int system = Resources.getSystem().getConfiguration().densityDpi;
-        return (isThai(context) ? "ตามระบบ (" : "System (") + system + " dpi)";
+        return (isThai(context) ? "ตามระบบ (" : AppLanguage.es("System (", "Sistema (")) + system + " dpi)";
     }
 
     /** The label with what the choice does, for the chooser and the Settings row. */
@@ -318,11 +318,11 @@ public final class UiDensityPatch {
     private static String describedLabel(Context context, int densityDpi, boolean row) {
         boolean thai = isThai(context);
         int dpi = densityDpi > 0 ? densityDpi : Resources.getSystem().getConfiguration().densityDpi;
-        String hint = densityDpi == defaultDensityDpi(context) ? (thai ? "ค่าเริ่มต้น" : "default")
-                : dpi > DEFAULT_DENSITY_DPI ? (row ? (thai ? "ใหญ่ขึ้น" : "larger")
-                : (thai ? "ใหญ่ขึ้น การ์ดอาจล้นเมื่อแบ่งจอ" : "larger, cards may not fit in split screen"))
-                : dpi == CHOICES[CHOICES.length - 1] ? (thai ? "เล็กที่สุด" : "smallest")
-                : dpi < DEFAULT_DENSITY_DPI ? (thai ? "เล็กลง" : "smaller") : null;
+        String hint = densityDpi == defaultDensityDpi(context) ? (thai ? "ค่าเริ่มต้น" : AppLanguage.es("default", "predeterminado"))
+                : dpi > DEFAULT_DENSITY_DPI ? (row ? (thai ? "ใหญ่ขึ้น" : AppLanguage.es("larger", "más grande"))
+                : (thai ? "ใหญ่ขึ้น การ์ดอาจล้นเมื่อแบ่งจอ" : AppLanguage.es("larger, cards may not fit in split screen", "más grande; las tarjetas podrían no caber en pantalla dividida")))
+                : dpi == CHOICES[CHOICES.length - 1] ? (thai ? "เล็กที่สุด" : AppLanguage.es("smallest", "el más pequeño"))
+                : dpi < DEFAULT_DENSITY_DPI ? (thai ? "เล็กลง" : AppLanguage.es("smaller", "más pequeño")) : null;
         return hint == null ? choiceLabel(context, densityDpi) : choiceLabel(context, densityDpi) + " · " + hint;
     }
 

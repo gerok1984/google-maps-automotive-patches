@@ -32,14 +32,14 @@ final class BydCapacityText {
 
     /** The details label: "Usable capacity" from the car's readings, else "Capacity". */
     static String label(int from, boolean thai) {
-        return fromReadings(from) ? (thai ? "ความจุที่ใช้ได้" : "Usable capacity") : (thai ? "ความจุ" : "Capacity");
+        return fromReadings(from) ? (thai ? "ความจุที่ใช้ได้" : AppLanguage.es("Usable capacity", "Capacidad útil")) : (thai ? "ความจุ" : AppLanguage.es("Capacity", "Capacidad"));
     }
 
     /** The battery line beside the percentage: "48.6 of 87.6 kWh usable"; without "usable" for a set capacity. */
     static String energyLine(int energyWh, int capacityWh, int from, boolean thai) {
         boolean usable = fromReadings(from);
         return String.format(Locale.ROOT, thai ? "%.1f จาก %.1f" + NBSP + "kWh" + (usable ? " ที่ใช้ได้" : "")
-                : "%.1f of %.1f" + NBSP + "kWh" + (usable ? " usable" : ""), energyWh / 1000.0, capacityWh / 1000.0);
+                : AppLanguage.es("%.1f of %.1f", "%.1f de %.1f") + NBSP + "kWh" + (usable ? AppLanguage.es(" usable", " útiles") : ""), energyWh / 1000.0, capacityWh / 1000.0);
     }
 
     /** The details value of the usable capacity, with where it comes from. */
@@ -50,19 +50,19 @@ final class BydCapacityText {
                 // Measured at a higher SOC, so Maps' percentage may differ from the car's by a point.
                 return String.format(Locale.ROOT, thai
                         ? "%.1f" + NBSP + "kWh วัดไว้ก่อนหน้าจากค่าที่รถรายงาน มักน้อยกว่าความจุในสเปคไม่กี่ %%"
-                        : "%.1f" + NBSP + "kWh, measured earlier from the car's readings. Usually a few percent below the"
-                        + " size on the spec sheet.", kwh);
+                        : "%.1f" + NBSP + AppLanguage.es("kWh, measured earlier from the car's readings. Usually a few percent below the", "kWh, medidos previamente a partir de las lecturas del coche. Normalmente unos puntos porcentuales por debajo de la")
+                        + AppLanguage.es(" size on the spec sheet.", " capacidad indicada en la ficha técnica."), kwh);
             case FROM_MANUAL:
                 return String.format(Locale.ROOT, thai ? "%.1f" + NBSP + "kWh ค่าที่ตั้งเอง"
-                        : "%.1f" + NBSP + "kWh, set by hand", kwh);
+                        : "%.1f" + NBSP + AppLanguage.es("kWh, set by hand", "kWh, configurados manualmente"), kwh);
             case FROM_DEFAULT:
                 return String.format(Locale.ROOT, thai ? "%.1f" + NBSP + "kWh ค่าเริ่มต้น จนกว่าแบตจะถึง 10%%"
-                        : "%.1f" + NBSP + "kWh, a default until the battery reaches 10%%", kwh);
+                        : "%.1f" + NBSP + AppLanguage.es("kWh, a default until the battery reaches 10%%", "kWh, valor predeterminado hasta que la batería alcance el 10%%"), kwh);
             default:
                 return String.format(Locale.ROOT, thai
                         ? "%.1f" + NBSP + "kWh จากค่าที่รถรายงาน Maps จึงแสดง %% ตรงกับรถ มักน้อยกว่าความจุในสเปคไม่กี่ %%"
-                        : "%.1f" + NBSP + "kWh from the car's readings, so Maps shows the same %% as the car. Usually a few"
-                        + " percent below the size on the spec sheet.", kwh);
+                        : "%.1f" + NBSP + AppLanguage.es("kWh from the car's readings, so Maps shows the same %% as the car. Usually a few", "kWh de las lecturas del coche para que Maps muestre el mismo %% que el coche. Normalmente unos")
+                        + AppLanguage.es(" percent below the size on the spec sheet.", " puntos porcentuales por debajo de la capacidad de la ficha técnica."), kwh);
         }
     }
 }

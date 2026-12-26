@@ -275,12 +275,12 @@ final class SendToCarStatus {
 
     /** The row's status, as the dialog's verdict: what to fix, else what could not be read, else no problem. */
     static String statusText(Snapshot snapshot, boolean thai) {
-        if (snapshot == null || snapshot.checkFailed) return thai ? "แตะเพื่อเช็ค" : "Tap to check";
+        if (snapshot == null || snapshot.checkFailed) return thai ? "แตะเพื่อเช็ค" : AppLanguage.es("Tap to check", "Pulsa para comprobar");
         int problems = problems(snapshot);
-        if (problems > 0) return thai ? "ต้องแก้ " + problems + " ข้อ" : problems + " to fix";
+        if (problems > 0) return thai ? "ต้องแก้ " + problems + " ข้อ" : problems + AppLanguage.es(" to fix", " por corregir");
         int unknowns = unknowns(snapshot);
-        if (unknowns > 0) return thai ? "เช็คไม่ได้ " + unknowns + " ข้อ" : unknowns + " could not be checked";
-        return thai ? "ไม่พบปัญหา" : "No problems found";
+        if (unknowns > 0) return thai ? "เช็คไม่ได้ " + unknowns + " ข้อ" : unknowns + AppLanguage.es(" could not be checked", " sin poder comprobar");
+        return thai ? "ไม่พบปัญหา" : AppLanguage.es("No problems found", "No se han encontrado problemas");
     }
 
     private static boolean isAbsent(String networkType) {
@@ -295,61 +295,61 @@ final class SendToCarStatus {
     static List<String> lines(Snapshot s, boolean thai, long nowMs, TimeZone zone) {
         List<String> lines = new ArrayList<>();
         if (s.checkFailed) {
-            lines.add(thai ? "เช็คไม่สำเร็จ ลองเปิดใหม่อีกครั้ง" : "The check failed. Open this again.");
+            lines.add(thai ? "เช็คไม่สำเร็จ ลองเปิดใหม่อีกครั้ง" : AppLanguage.es("The check failed. Open this again.", "La comprobación ha fallado. Vuelve a abrir esta pantalla."));
             lines.add(ownChecks(thai));
             return lines;
         }
         List<String> fixes = new ArrayList<>(), unknown = new ArrayList<>(), passed = new ArrayList<>();
         if (!s.switchedOn) {
             String place = thai ? s.switchPlaceThai : s.switchPlaceEnglish;
-            fixes.add((thai ? "Send to car ปิดอยู่ เปิดได้ที่สวิตช์ใน " : "Send to car is switched off. Its switch is in ")
-                    + (place == null ? (thai ? "หน้ารายงานปัญหา" : "the report screen") : place) + (thai ? "" : "."));
+            fixes.add((thai ? "Send to car ปิดอยู่ เปิดได้ที่สวิตช์ใน " : AppLanguage.es("Send to car is switched off. Its switch is in ", "Enviar al coche está desactivado. Su interruptor está en "))
+                    + (place == null ? (thai ? "หน้ารายงานปัญหา" : AppLanguage.es("the report screen", "la pantalla de informes")) : place) + (thai ? "" : "."));
         }
         if (!s.microgInstalled) {
-            fixes.add(thai ? "ยังไม่ได้ติดตั้ง Morphe MicroG" : "Morphe MicroG is not installed");
+            fixes.add(thai ? "ยังไม่ได้ติดตั้ง Morphe MicroG" : AppLanguage.es("Morphe MicroG is not installed", "Morphe MicroG no está instalado"));
         } else {
             if (s.microgNotice != null) fixes.add(MicroGNotice.fixLine(s.microgNotice, s.microgNoticeVersion, thai));
             else passed.add(("Morphe MicroG " + (s.microgVersion == null ? "" : s.microgVersion)).trim());
             if (s.microgExempt == null) {
-                unknown.add(thai ? "อ่าน whitelist แบตของ Morphe MicroG ไม่ได้" : "Morphe MicroG's battery whitelist unreadable");
+                unknown.add(thai ? "อ่าน whitelist แบตของ Morphe MicroG ไม่ได้" : AppLanguage.es("Morphe MicroG's battery whitelist unreadable", "No se puede leer la lista de exclusión de batería de Morphe MicroG"));
             } else if (s.microgExempt) {
-                passed.add(thai ? "whitelist แบต" : "battery whitelist");
+                passed.add(thai ? "whitelist แบต" : AppLanguage.es("battery whitelist", "exclusión de restricciones de batería"));
             } else if (s.byd) {
                 fixes.add(thai ? "Morphe MicroG ยังไม่อยู่ใน whitelist แบต กดเริ่มใหม่ แล้วกด ทำให้เลย เมื่อ Maps ถามเรื่อง Morphe MicroG"
-                        : "Morphe MicroG is not on the battery whitelist. Tap Restart, then tap Do it now when Maps asks about it.");
+                        : AppLanguage.es("Morphe MicroG is not on the battery whitelist. Tap Restart, then tap Do it now when Maps asks about it.", "Morphe MicroG no está exento de las restricciones de batería. Pulsa Reiniciar y después Hazlo ahora cuando Maps lo solicite."));
             } else {
                 fixes.add((thai ? "Morphe MicroG ยังไม่อยู่ใน whitelist แบต สั่งครั้งเดียวผ่าน ADB:"
-                        : "Morphe MicroG is not on the battery whitelist. Run once over ADB:") + "\n  " + WHITELIST_COMMAND);
+                        : AppLanguage.es("Morphe MicroG is not on the battery whitelist. Run once over ADB:", "Morphe MicroG no está exento de restricciones de batería. Ejecuta una vez por ADB:")) + "\n  " + WHITELIST_COMMAND);
             }
         }
         if (s.tokens < 0) {
-            unknown.add(thai ? "อ่านการลงทะเบียน push ไม่ได้" : "Push registration unreadable");
+            unknown.add(thai ? "อ่านการลงทะเบียน push ไม่ได้" : AppLanguage.es("Push registration unreadable", "No se puede leer el registro de notificaciones"));
         } else if (s.tokens == 0) {
             fixes.add(thai ? "Maps ยังไม่ได้ลงทะเบียน push ให้เปิด Cloud messaging และ Device registration ใน Morphe MicroG"
                     + " อนุญาต Maps แล้วกดเริ่มใหม่"
-                    : "Maps is not registered for push. In Morphe MicroG, turn on Cloud messaging and Device registration,"
-                    + " allow Maps, then tap Restart.");
+                    : AppLanguage.es("Maps is not registered for push. In Morphe MicroG, turn on Cloud messaging and Device registration,", "Maps no está registrado para recibir notificaciones. En Morphe MicroG, activa Mensajería en la nube y Registro del dispositivo,")
+                    + AppLanguage.es(" allow Maps, then tap Restart.", " permite Maps y pulsa Reiniciar."));
         } else {
             passed.add("push" + (s.tokenAgeS < 0 ? "" : " (" + age(s.tokenAgeS, thai) + ")"));
         }
         if (s.networkType == null) {
-            unknown.add(thai ? "อ่านเครือข่ายไม่ได้" : "Network unreadable");
+            unknown.add(thai ? "อ่านเครือข่ายไม่ได้" : AppLanguage.es("Network unreadable", "No se puede leer el estado de la red"));
         } else if ("blocked".equals(s.networkType)) {
             fixes.add(thai ? "Android กันแอปนี้ไม่ให้ใช้เน็ต (จำกัดแบตหรือการทำงานเบื้องหลัง)"
-                    : "Android keeps this app off the network (battery or background restriction)");
+                    : AppLanguage.es("Android keeps this app off the network (battery or background restriction)", "Android impide que esta app acceda a la red (restricción de batería o segundo plano)"));
         } else if ("none".equals(s.networkType)) {
-            fixes.add(thai ? "ไม่มีเครือข่าย" : "No network");
+            fixes.add(thai ? "ไม่มีเครือข่าย" : AppLanguage.es("No network", "Sin red"));
         } else if (s.networkValidated) {
             passed.add(networkName(s.networkType, thai));
         } else {
             fixes.add(thai ? "เครือข่าย " + networkName(s.networkType, true) + " แต่ใช้อินเทอร์เน็ตไม่ได้"
-                    : "Network: " + networkName(s.networkType, false) + " without internet");
+                    : AppLanguage.es("Network: ", "Red: ") + networkName(s.networkType, false) + AppLanguage.es(" without internet", " sin internet"));
         }
         // The verdict first; with nothing to fix or to read again, the car name and the trip come right under it.
         StringBuilder top = new StringBuilder();
-        if (!fixes.isEmpty()) top.append(thai ? "ต้องแก้ " + fixes.size() + " ข้อ" : fixes.size() + " to fix");
-        else if (!unknown.isEmpty()) top.append(thai ? "เช็คไม่ได้ " + unknown.size() + " ข้อ" : unknown.size() + " could not be checked");
-        else top.append(thai ? "ไม่พบปัญหาจากที่แอปเช็คได้" : "No problems in what the app can check");
+        if (!fixes.isEmpty()) top.append(thai ? "ต้องแก้ " + fixes.size() + " ข้อ" : fixes.size() + AppLanguage.es(" to fix", " por corregir"));
+        else if (!unknown.isEmpty()) top.append(thai ? "เช็คไม่ได้ " + unknown.size() + " ข้อ" : unknown.size() + AppLanguage.es(" could not be checked", " sin poder comprobar"));
+        else top.append(thai ? "ไม่พบปัญหาจากที่แอปเช็คได้" : AppLanguage.es("No problems in what the app can check", "No hay problemas en las comprobaciones disponibles"));
         for (String fix : fixes) top.append("\n• ").append(fix);
         for (String item : unknown) top.append("\n? ").append(item);
         String car = carNameLine(s, thai, nowMs, zone) + "\n" + tripLine(s, thai, nowMs, zone);
@@ -363,7 +363,7 @@ final class SendToCarStatus {
         }
         lines.add(ownChecks(thai));
         if (!passed.isEmpty()) {
-            StringBuilder ok = new StringBuilder(thai ? "ผ่าน: " : "OK: ");
+            StringBuilder ok = new StringBuilder(thai ? "ผ่าน: " : AppLanguage.es("OK: ", "Correcto: "));
             for (int i = 0; i < passed.size(); i++) ok.append(i == 0 ? "" : " · ").append(passed.get(i));
             lines.add(ok.toString());
         }
@@ -376,23 +376,23 @@ final class SendToCarStatus {
                 ? "ถ้าทริปมาไม่ถึง เช็คเอง:"
                 + "\n• BYD Disable Autostart: ปิดทั้ง Maps และ Morphe MicroG (BYD เปิดกลับทุกครั้งที่ลงหรืออัปเดตแอป)"
                 + "\n• มือถือ: บัญชี Google เดียวกัน และเลือกรถชื่อด้านบนในหน้าเส้นทาง"
-                : "If trips do not arrive, check yourself:"
-                + "\n• BYD Disable Autostart: Maps and Morphe MicroG OFF (BYD turns them back on after each install or update)"
-                + "\n• Phone: the same Google account, and in Directions pick the car name above";
+                : AppLanguage.es("If trips do not arrive, check yourself:", "Si no llegan los trayectos, comprueba lo siguiente:")
+                + AppLanguage.es("\n• BYD Disable Autostart: Maps and Morphe MicroG OFF (BYD turns them back on after each install or update)", "\n• BYD Desactivar inicio automático: Maps y Morphe MicroG desactivados (BYD vuelve a activarlos al instalar o actualizar)")
+                + AppLanguage.es("\n• Phone: the same Google account, and in Directions pick the car name above", "\n• Móvil: misma cuenta de Google; en Indicaciones elige el nombre del coche que aparece arriba");
     }
 
     /** The name phone Maps should list; what Maps last tried to send only while that is not this name. */
     static String carNameLine(Snapshot s, boolean thai, long nowMs, TimeZone zone) {
         String name = s.carName == null ? "Vehicle 1" : s.carName;
-        StringBuilder line = new StringBuilder(thai ? "ชื่อรถในมือถือ: \"" + name + "\"" : "Car name on the phone: \"" + name + "\"");
-        if (s.mapsName) line.append(thai ? " (ชื่อของ Maps)" : " (Maps' name)");
+        StringBuilder line = new StringBuilder(thai ? "ชื่อรถในมือถือ: \"" + name + "\"" : AppLanguage.es("Car name on the phone: \"", "Nombre del coche en el móvil: \"") + name + "\"");
+        if (s.mapsName) line.append(thai ? " (ชื่อของ Maps)" : AppLanguage.es(" (Maps' name)", " (nombre de Maps)"));
         if (s.uploadAt <= 0) {
             line.append(thai ? " · Maps ยังไม่ได้ลองส่งชื่อขึ้น เปิด Maps ค้างไว้สัก 1 นาที หรือกดเริ่มใหม่"
-                    : ". Maps has not tried to send it yet: keep Maps open for a minute or tap Restart.");
+                    : AppLanguage.es(". Maps has not tried to send it yet: keep Maps open for a minute or tap Restart.", ". Maps aún no ha intentado enviarlo: mantenlo abierto un minuto o pulsa Reiniciar."));
         } else if (s.uploadName != null && !s.uploadName.equals(name)) {
             line.append(thai ? " · Maps ลองส่ง \"" + s.uploadName + "\" ล่าสุดเมื่อ " + clock(s.uploadAt, nowMs, zone, true) + " ชื่อใหม่จะส่งหลังเริ่มใหม่"
-                    : ". Maps last tried to send \"" + s.uploadName + "\" at " + clock(s.uploadAt, nowMs, zone, false)
-                    + "; the new name goes up after a restart.");
+                    : AppLanguage.es(". Maps last tried to send \"", ". Maps intentó enviar por última vez \"") + s.uploadName + AppLanguage.es("\" at ", "\" a las ") + clock(s.uploadAt, nowMs, zone, false)
+                    + AppLanguage.es("; the new name goes up after a restart.", "; el nuevo nombre se envía tras reiniciar."));
         }
         return line.toString();
     }
@@ -406,7 +406,7 @@ final class SendToCarStatus {
     static String tripLine(Snapshot s, boolean thai, long nowMs, TimeZone zone) {
         if (waitsInNotification(s, nowMs)) {
             return thai ? "ทริปล่าสุด: " + clock(s.tripPushAt, nowMs, zone, true) + " รออยู่ใน notification แตะเพื่อเปิด หรือเปิด Maps ขึ้นมา"
-                    : "Last trip: " + clock(s.tripPushAt, nowMs, zone, false) + ", waiting in a notification: tap it or bring Maps to the front";
+                    : AppLanguage.es("Last trip: ", "Último trayecto: ") + clock(s.tripPushAt, nowMs, zone, false) + AppLanguage.es(", waiting in a notification: tap it or bring Maps to the front", ", pendiente en una notificación: púlsala o abre Maps");
         }
         if (didNotOpen(s, nowMs)) {
             // Maps shows a saved trip again when its screen opens in a new process; once that has had 60 s and did
@@ -414,19 +414,19 @@ final class SendToCarStatus {
             boolean restarted = s.processStartAt > s.tripPushAt && s.screenAt > 0 && nowMs - s.screenAt >= OPEN_WITHIN_MS;
             return thai ? "ทริปล่าสุด: " + clock(s.tripPushAt, nowMs, zone, true) + " มาถึงแต่ไม่ขึ้น "
                     + (restarted ? "ส่งใหม่จากมือถือ" : "กดเริ่มใหม่เพื่อเปิด")
-                    : "Last trip: " + clock(s.tripPushAt, nowMs, zone, false) + ", arrived but did not open: "
-                    + (restarted ? "send it again from the phone" : "tap Restart to show it");
+                    : AppLanguage.es("Last trip: ", "Último trayecto: ") + clock(s.tripPushAt, nowMs, zone, false) + AppLanguage.es(", arrived but did not open: ", ", recibido pero no abierto: ")
+                    + (restarted ? AppLanguage.es("send it again from the phone", "vuelve a enviarlo desde el móvil") : AppLanguage.es("tap Restart to show it", "pulsa Reiniciar para mostrarlo"));
         }
-        if (s.tripAt <= 0) return thai ? "ทริปล่าสุด: ยังไม่เคยได้รับ" : "Last trip: none received yet";
+        if (s.tripAt <= 0) return thai ? "ทริปล่าสุด: ยังไม่เคยได้รับ" : AppLanguage.es("Last trip: none received yet", "Último trayecto: aún no se ha recibido ninguno");
         String result = s.tripResult == null ? "" : s.tripResult;
         String outcome;
-        if (result.equals(OPENED)) outcome = thai ? "เปิดแล้ว" : "opened";
-        else if (result.equals(MAPS_FAILED)) outcome = thai ? "Maps เปิดไม่ได้" : "Maps did not open it";
-        else if (result.equals(SCREEN_CLOSED)) outcome = thai ? "ไม่ได้เปิดเพราะปิดหน้า Maps ไปก่อน" : "not opened, Maps' screen closed first";
+        if (result.equals(OPENED)) outcome = thai ? "เปิดแล้ว" : AppLanguage.es("opened", "abierto");
+        else if (result.equals(MAPS_FAILED)) outcome = thai ? "Maps เปิดไม่ได้" : AppLanguage.es("Maps did not open it", "Maps no lo abrió");
+        else if (result.equals(SCREEN_CLOSED)) outcome = thai ? "ไม่ได้เปิดเพราะปิดหน้า Maps ไปก่อน" : AppLanguage.es("not opened, Maps' screen closed first", "no abierto; la pantalla de Maps se cerró antes");
         else if (result.startsWith(LINK_FAILED)) outcome = linkProblem(result.substring(LINK_FAILED.length()).trim(), thai);
-        else outcome = thai ? "ไม่ทราบผล" : "result unknown";
+        else outcome = thai ? "ไม่ทราบผล" : AppLanguage.es("result unknown", "resultado desconocido");
         return thai ? "ทริปล่าสุด: " + clock(s.tripAt, nowMs, zone, true) + " " + outcome
-                : "Last trip: " + clock(s.tripAt, nowMs, zone, false) + ", " + outcome;
+                : AppLanguage.es("Last trip: ", "Último trayecto: ") + clock(s.tripAt, nowMs, zone, false) + ", " + outcome;
     }
 
     /** A trip push Maps only posted as a notification, later than the last trip that reached Maps, within a day. */
@@ -454,25 +454,25 @@ final class SendToCarStatus {
     static String pushLine(Snapshot s, boolean thai, long nowMs, TimeZone zone) {
         if (s.pushAt <= 0) return null;
         String at = clock(s.pushAt, nowMs, zone, thai);
-        if (s.pushDelayS < 0) return thai ? "push ล่าสุดจาก Google: " + at : "Last push from Google: " + at;
+        if (s.pushDelayS < 0) return thai ? "push ล่าสุดจาก Google: " + at : AppLanguage.es("Last push from Google: ", "Última notificación de Google: ") + at;
         if (s.pushDelayS < 60) {
-            return thai ? "push ล่าสุดจาก Google: " + at + " มาถึงภายใน 1 นาที" : "Last push from Google: " + at + ", within a minute of sending";
+            return thai ? "push ล่าสุดจาก Google: " + at + " มาถึงภายใน 1 นาที" : AppLanguage.es("Last push from Google: ", "Última notificación de Google: ") + at + AppLanguage.es(", within a minute of sending", ", en menos de un minuto desde el envío");
         }
         return thai ? "push ล่าสุดจาก Google: " + at + " มาถึงหลังส่ง " + age(s.pushDelayS, true)
-                : "Last push from Google: " + at + ", " + age(s.pushDelayS, false) + " after sending";
+                : AppLanguage.es("Last push from Google: ", "Última notificación de Google: ") + at + ", " + age(s.pushDelayS, false) + AppLanguage.es(" after sending", " después del envío");
     }
 
     /** A failed link in plain words, the technical detail in brackets. */
     static String linkProblem(String detail, boolean thai) {
         String reason;
         if (detail.contains("UnknownHost") || detail.contains("Connect") || detail.contains("Timeout") || detail.contains("SSL")) {
-            reason = thai ? "เปิดไม่ได้เพราะเน็ตใช้ไม่ได้" : "not opened, no internet";
+            reason = thai ? "เปิดไม่ได้เพราะเน็ตใช้ไม่ได้" : AppLanguage.es("not opened, no internet", "no abierto, sin internet");
         } else if (detail.contains("to another site")) {
-            reason = thai ? "เปิดไม่ได้เพราะลิงก์พาไปที่อื่น" : "not opened, the link led elsewhere";
+            reason = thai ? "เปิดไม่ได้เพราะลิงก์พาไปที่อื่น" : AppLanguage.es("not opened, the link led elsewhere", "no abierto; el enlace llevaba a otro sitio");
         } else if (detail.contains("404")) {
-            reason = thai ? "เปิดไม่ได้เพราะลิงก์ยังไม่พร้อม" : "not opened, the link was not ready";
+            reason = thai ? "เปิดไม่ได้เพราะลิงก์ยังไม่พร้อม" : AppLanguage.es("not opened, the link was not ready", "no abierto; el enlace no estaba listo");
         } else {
-            reason = thai ? "เปิดลิงก์ไม่ได้" : "the link did not open";
+            reason = thai ? "เปิดลิงก์ไม่ได้" : AppLanguage.es("the link did not open", "el enlace no se abrió");
         }
         return detail.isEmpty() ? reason : reason + " (" + detail + ")";
     }
@@ -480,11 +480,11 @@ final class SendToCarStatus {
     static String networkName(String type, boolean thai) {
         switch (type) {
             case "wifi": return "Wi-Fi";
-            case "cellular": return thai ? "เน็ตมือถือ" : "mobile data";
+            case "cellular": return thai ? "เน็ตมือถือ" : AppLanguage.es("mobile data", "datos móviles");
             case "ethernet": return "Ethernet";
             case "bluetooth": return "Bluetooth";
             case "vpn": return "VPN";
-            default: return thai ? "อื่น" : "other";
+            default: return thai ? "อื่น" : AppLanguage.es("other", "otra");
         }
     }
 
@@ -495,7 +495,7 @@ final class SendToCarStatus {
         long hours = minutes / 60;
         if (hours < 48) return thai ? hours + " ชม." : hours + " h";
         long days = hours / 24;
-        return thai ? days + " วัน" : days + " days";
+        return thai ? days + " วัน" : days + AppLanguage.es(" days", " días");
     }
 
     /** "13:36" today, else "8 Nov 13:36" (Thai month names on a Thai system), in the head unit's time zone. */
@@ -562,9 +562,9 @@ final class SendToCarStatus {
             M3.Dialog dialog = new M3.Builder(host)
                     .setTitle(CarName.getSettingsTitle(host))
                     .setMessage(message)
-                    .setPositiveButton(thai ? "ปิด" : "Close", null)
-                    .setNegativeButton(thai ? "ชื่อรถ" : "Car name", (shown, which) -> CarName.showEditor(host, container))
-                    .setNeutralButton(thai ? "เริ่มใหม่…" : "Restart…", (shown, which) -> confirmRestart(host))
+                    .setPositiveButton(thai ? "ปิด" : AppLanguage.es("Close", "Cerrar"), null)
+                    .setNegativeButton(thai ? "ชื่อรถ" : AppLanguage.es("Car name", "Nombre del coche"), (shown, which) -> CarName.showEditor(host, container))
+                    .setNeutralButton(thai ? "เริ่มใหม่…" : AppLanguage.es("Restart…", "Reiniciar…"), (shown, which) -> confirmRestart(host))
                     .create();
             dialog.show();
             openDialog = new WeakReference<>(dialog);
@@ -581,13 +581,13 @@ final class SendToCarStatus {
             new M3.Builder(host)
                     .setTitle(CarName.getSettingsTitle(host))
                     .setMessage(thai ? "เริ่มแอปใหม่ตอนนี้ไหม แอปจะส่งชื่อรถและลงทะเบียน push ใหม่ในราว 20 วินาที การนำทางที่กำลังทำงานจะหยุด"
-                            : "Restart the app now? It sends the car name and registers for push again within about 20 s."
-                            + " Active navigation stops.")
-                    .setPositiveButton(thai ? "เริ่มใหม่" : "Restart", (dialog, which) -> {
+                            : AppLanguage.es("Restart the app now? It sends the car name and registers for push again within about 20 s.", "¿Reiniciar la aplicación ahora? Enviará el nombre del coche y volverá a registrarse para notificaciones en unos 20 s.")
+                            + AppLanguage.es(" Active navigation stops.", " La navegación activa se detendrá."))
+                    .setPositiveButton(thai ? "เริ่มใหม่" : AppLanguage.es("Restart", "Reiniciar"), (dialog, which) -> {
                         ReportLog.i(TAG, "restarting for Send to car");
                         Utils.restartApp(host);
                     })
-                    .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                    .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                     .show();
         } catch (RuntimeException error) {
             ReportLog.w(TAG, "restart not offered", error);

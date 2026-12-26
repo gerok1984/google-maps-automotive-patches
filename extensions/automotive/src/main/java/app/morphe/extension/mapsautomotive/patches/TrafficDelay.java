@@ -718,7 +718,7 @@ public final class TrafficDelay {
 
     /** Injection point: the row title. */
     public static String getSettingsTitle(Context context) {
-        return UiDensityPatch.isThai(context) ? "เวลาที่รถติดเพิ่มและแถบการเดินทาง" : "Traffic delay and trip bar";
+        return UiDensityPatch.isThai(context) ? "เวลาที่รถติดเพิ่มและแถบการเดินทาง" : AppLanguage.es("Traffic delay and trip bar", "Retraso por tráfico y barra de viaje");
     }
 
     /** Injection point: the row subtitle. */
@@ -729,16 +729,16 @@ public final class TrafficDelay {
     // The row's own text (the row is found by it to change it in place).
     private static String summary(Context context, boolean thai) {
         if (!SafeMode.on(context, SafeMode.TRAFFIC_DELAY)) {
-            return (thai ? "ปิดชั่วคราว (เปิดคืนใน " : "Off for now (back on in ") + ReportPatch.reportPlace(context, thai) + ")";
+            return (thai ? "ปิดชั่วคราว (เปิดคืนใน " : AppLanguage.es("Off for now (back on in ", "Desactivado temporalmente (reactivar en ")) + ReportPatch.reportPlace(context, thai) + ")";
         }
         Set<String> parts = chosen(context);
         // Not a bare "Off": other rows show that, and the row is found by its text to change it in place.
-        if (parts.isEmpty()) return thai ? "ปิด · ไม่มี (+N นาที) แถบการเดินทาง และสีจุดรอ" : "Off · no (+N min), trip bar or colored waits";
+        if (parts.isEmpty()) return thai ? "ปิด · ไม่มี (+N นาที) แถบการเดินทาง และสีจุดรอ" : AppLanguage.es("Off · no (+N min), trip bar or colored waits", "Desactivado · sin (+N min), barra de viaje ni esperas de color");
         List<String> names = new ArrayList<>();
         if (parts.contains(DELAY)) names.add(thai ? "(+N นาที)" : "(+N min)");
-        if (parts.contains(BAR)) names.add(thai ? "แถบการเดินทาง" : "trip bar");
-        if (parts.contains(LINE)) names.add(thai ? "สีจุดรอบนเส้นนำทาง" : "waits on the route line");
-        return (thai ? "เปิด · " : "On · ") + String.join(", ", names);
+        if (parts.contains(BAR)) names.add(thai ? "แถบการเดินทาง" : AppLanguage.es("trip bar", "barra de viaje"));
+        if (parts.contains(LINE)) names.add(thai ? "สีจุดรอบนเส้นนำทาง" : AppLanguage.es("waits on the route line", "esperas en la línea de ruta"));
+        return (thai ? "เปิด · " : AppLanguage.es("On · ", "Activado · ")) + String.join(", ", names);
     }
 
     /** Injection point: the row's click action. */
@@ -758,7 +758,7 @@ public final class TrafficDelay {
         String before = summary(host, thai);
         M3.Builder builder = new M3.Builder(host).setTitle(getSettingsTitle(host));
         if (!SafeMode.on(host, SafeMode.TRAFFIC_DELAY)) {
-            builder.setMessage(before).setPositiveButton(thai ? "ปิดหน้าต่าง" : "Close", null).show();
+            builder.setMessage(before).setPositiveButton(thai ? "ปิดหน้าต่าง" : AppLanguage.es("Close", "Cerrar"), null).show();
             return;
         }
         // The builder's context and colors (Maps' night or day), so the views match the dialog.
@@ -785,7 +785,7 @@ public final class TrafficDelay {
         content.addView(baselines);
         update.run();
         builder.setView(root)
-                .setPositiveButton(thai ? "ปิดหน้าต่าง" : "Close", null)
+                .setPositiveButton(thai ? "ปิดหน้าต่าง" : AppLanguage.es("Close", "Cerrar"), null)
                 .setOnDismissListener(dialog -> {
                     // Maps builds the row once per visit: its subtitle is changed in place.
                     TextView row = findText(container != null ? container : host.getWindow().getDecorView(), before);
@@ -796,21 +796,21 @@ public final class TrafficDelay {
 
     private static String title(String part, boolean thai) {
         switch (part) {
-            case DELAY: return thai ? "(+N นาที) หลังเวลาเดินทาง" : "(+N min) after the travel time";
-            case BAR: return thai ? "แถบการเดินทาง" : "Trip bar";
-            default: return thai ? "สีจุดที่รอนานบนเส้นนำทาง" : "Long waits on the route line";
+            case DELAY: return thai ? "(+N นาที) หลังเวลาเดินทาง" : AppLanguage.es("(+N min) after the travel time", "(+N min) después del tiempo de viaje");
+            case BAR: return thai ? "แถบการเดินทาง" : AppLanguage.es("Trip bar", "Barra de viaje");
+            default: return thai ? "สีจุดที่รอนานบนเส้นนำทาง" : AppLanguage.es("Long waits on the route line", "Esperas largas en la línea de ruta");
         }
     }
 
     private static String explanation(String part, boolean thai) {
         switch (part) {
-            case DELAY: return thai ? "เวลาที่รถติดข้างหน้าทำให้นานขึ้น" : "The time traffic ahead adds";
+            case DELAY: return thai ? "เวลาที่รถติดข้างหน้าทำให้นานขึ้น" : AppLanguage.es("The time traffic ahead adds", "El tiempo que añade el tráfico por delante");
             case BAR:
                 return thai ? "ทั้งทริปในแถบเดียว ช่วงที่ช้าและจุดที่รอนานเป็นสีส้มหรือแดง"
-                        : "The whole trip in one bar, slow stretches and long waits in orange or red";
+                        : AppLanguage.es("The whole trip in one bar, slow stretches and long waits in orange or red", "Todo el trayecto en una barra: tramos lentos y esperas largas en naranja o rojo");
             default:
                 return thai ? "จุดที่รอนาน เช่นไฟแดง เป็นสีส้มหรือแดง ปิดแล้วยังเห็นสีรถติดของ Google"
-                        : "Long waits, such as at traffic lights, in orange or red. Off, Google's own traffic colors stay";
+                        : AppLanguage.es("Long waits, such as at traffic lights, in orange or red. Off, Google's own traffic colors stay", "Esperas largas, como en semáforos, en naranja o rojo. Al desactivarlo se mantienen los colores de tráfico de Google");
         }
     }
 
@@ -849,7 +849,7 @@ public final class TrafficDelay {
 
     // Where the bar shows; shown while it is on.
     private static View places(Activity host, Context themed, M3.Colors colors, boolean thai, Runnable changed) {
-        return choice(host, themed, colors, thai ? "ตำแหน่งแถบ" : "Where the bar shows", new String[]{CARD, EDGE},
+        return choice(host, themed, colors, thai ? "ตำแหน่งแถบ" : AppLanguage.es("Where the bar shows", "Dónde aparece la barra"), new String[]{CARD, EDGE},
                 thai ? new String[]{"เหนือปุ่ม", "ริมแผนที่"} : new String[]{"Above the buttons", "Map edge"},
                 thai ? new String[]{"เส้นบางในกรอบเวลาเดินทาง", "แถบใหญ่ที่ขอบแผนที่ บอกนาทีที่เพิ่มของแต่ละช่วงด้วย"}
                         : new String[]{"A thin line in the travel time box", "A larger bar at the edge of the map, with the minutes each slow stretch adds"},
@@ -861,7 +861,7 @@ public final class TrafficDelay {
 
     // What the (+N) and the minutes beside the bar at the edge count from; shown while one of the two is on.
     private static View baselines(Activity host, Context themed, M3.Colors colors, boolean thai) {
-        return choice(host, themed, colors, thai ? "นับนาทีที่เพิ่มจาก" : "Count the added minutes from", new String[]{NORMAL, LOWEST},
+        return choice(host, themed, colors, thai ? "นับนาทีที่เพิ่มจาก" : AppLanguage.es("Count the added minutes from", "Calcular minutos adicionales respecto a"), new String[]{NORMAL, LOWEST},
                 thai ? new String[]{"เวลาปกติ", "เวลาที่เร็วที่สุด"} : new String[]{"Usual time", "Fastest time"},
                 thai ? new String[]{"เวลาปกติของ Google ซึ่งรวมรถติดประจำวันแล้ว", "เวลาที่เร็วที่สุดของ Google นับรถติดประจำวันด้วย"}
                         : new String[]{"Google's usual time, which already has everyday traffic in it", "Google's fastest time, so everyday traffic counts too"},

@@ -109,21 +109,21 @@ public final class CarAdb {
         boolean thai = UiDensityPatch.isThai(activity);
         if (!running.compareAndSet(false, true)) {
             // A trip-log read (BYD battery) holds the connection for a few seconds.
-            Toast.makeText(activity, thai ? "Maps กำลังใช้ ADB ของรถ ลองอีกครั้งในอีกสักครู่" : "Maps is using the car's ADB. Try again in a moment.",
+            Toast.makeText(activity, thai ? "Maps กำลังใช้ ADB ของรถ ลองอีกครั้งในอีกสักครู่" : AppLanguage.es("Maps is using the car's ADB. Try again in a moment.", "Maps está utilizando el ADB del coche. Inténtalo de nuevo en un momento."),
                     Toast.LENGTH_LONG).show();
             return;
         }
         M3.Dialog waiting;
         try {
             waiting = new M3.Builder(activity)
-                    .setTitle(thai ? "ตั้งค่า Morphe MicroG" : "Morphe MicroG setting")
+                    .setTitle(thai ? "ตั้งค่า Morphe MicroG" : AppLanguage.es("Morphe MicroG setting", "Ajuste de Morphe MicroG"))
                     .setMessage(thai
                             ? "ถ้า Android ถามเรื่องการแก้ไขข้อบกพร่องผ่าน USB ให้ติ๊ก อนุญาตจากคอมพิวเตอร์เครื่องนี้เสมอ"
                             + " แล้วกด อนุญาต ครั้งต่อไป Maps จะทำได้เองโดยไม่ต้องถามอีก Maps รอได้ถึง 1 นาที"
-                            : "If Android asks \"Allow USB debugging?\", tick \"Always allow from this computer\" and tap Allow."
-                            + " Next time Maps can do this without asking. Maps waits up to 1 minute.")
+                            : AppLanguage.es("If Android asks \"Allow USB debugging?\", tick \"Always allow from this computer\" and tap Allow.", "Si Android pregunta «¿Permitir depuración USB?», marca «Permitir siempre desde este ordenador» y pulsa Permitir.")
+                            + AppLanguage.es(" Next time Maps can do this without asking. Maps waits up to 1 minute.", " La próxima vez Maps podrá hacerlo sin preguntar. Maps espera hasta 1 minuto."))
                     .setCancelable(false)
-                    .setNegativeButton(thai ? "ยกเลิก" : "Cancel", (dialog, which) -> cancel())
+                    .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), (dialog, which) -> cancel())
                     .show();
         } catch (RuntimeException error) {
             running.set(false);
@@ -601,36 +601,36 @@ public final class CarAdb {
         boolean thai = UiDensityPatch.isThai(activity);
         String message;
         if (attempt.whitelisted) {
-            message = thai ? "เรียบร้อย Morphe MicroG อยู่ใน whitelist แบตแล้ว" : "Done. Morphe MicroG is on the battery whitelist.";
+            message = thai ? "เรียบร้อย Morphe MicroG อยู่ใน whitelist แบตแล้ว" : AppLanguage.es("Done. Morphe MicroG is on the battery whitelist.", "Listo. Morphe MicroG está exento de las restricciones de batería.");
         } else {
             String reason;
             switch (attempt.result) {
                 case "canceled":
-                    reason = thai ? "คุณยกเลิกแล้ว" : "You canceled it.";
+                    reason = thai ? "คุณยกเลิกแล้ว" : AppLanguage.es("You canceled it.", "Has cancelado la operación.");
                     break;
                 case "no_answer":
                     reason = thai
                             ? "Android ไม่ให้ Maps เข้าภายใน 1 นาที ถ้ามีคอมพิวเตอร์ต่อ ADB ของรถอยู่ ให้ตัดการเชื่อมต่อ"
                             + " หรือติ๊ก อนุญาตจากคอมพิวเตอร์เครื่องนี้เสมอ แล้วลองใหม่"
-                            : "Android did not let Maps in within 1 minute. If a computer is connected to the car's ADB,"
-                            + " disconnect it, or tick \"Always allow from this computer\", then try again.";
+                            : AppLanguage.es("Android did not let Maps in within 1 minute. If a computer is connected to the car's ADB,", "Android no ha dado acceso a Maps en 1 minuto. Si hay un ordenador conectado al ADB del coche,")
+                            + AppLanguage.es(" disconnect it, or tick \"Always allow from this computer\", then try again.", " desconéctalo o marca «Permitir siempre desde este ordenador» y vuelve a intentarlo.");
                     break;
                 case "connection":
-                    reason = thai ? "ADB ของรถไม่ตอบ" : "The car's ADB did not answer.";
+                    reason = thai ? "ADB ของรถไม่ตอบ" : AppLanguage.es("The car's ADB did not answer.", "El ADB del coche no respondió.");
                     break;
                 default:
-                    reason = thai ? "คำสั่งไม่สำเร็จ" : "The command did not work.";
+                    reason = thai ? "คำสั่งไม่สำเร็จ" : AppLanguage.es("The command did not work.", "El comando no ha funcionado.");
             }
-            message = (thai ? "Morphe MicroG ยังไม่อยู่ใน whitelist แบต " : "Morphe MicroG is not on the battery whitelist yet. ") + reason
+            message = (thai ? "Morphe MicroG ยังไม่อยู่ใน whitelist แบต " : AppLanguage.es("Morphe MicroG is not on the battery whitelist yet. ", "Morphe MicroG aún no está exento de las restricciones de batería. ")) + reason
                     + (thai ? " ลองอีกครั้งตอนเปิดแอปครั้งหน้า หรือสั่งจากคอมพิวเตอร์:\n"
-                    : " Try again at the next start, or run this from a computer:\n")
+                    : AppLanguage.es(" Try again at the next start, or run this from a computer:\n", " Inténtalo al próximo inicio o ejecuta esto desde un ordenador:\n"))
                     + adbCommand;
         }
         try {
             new M3.Builder(activity)
-                    .setTitle(thai ? "ตั้งค่า Morphe MicroG" : "Morphe MicroG setting")
+                    .setTitle(thai ? "ตั้งค่า Morphe MicroG" : AppLanguage.es("Morphe MicroG setting", "Ajuste de Morphe MicroG"))
                     .setMessage(message)
-                    .setPositiveButton(thai ? "ตกลง" : "OK", null)
+                    .setPositiveButton(thai ? "ตกลง" : AppLanguage.es("OK", "Aceptar"), null)
                     .show();
         } catch (RuntimeException error) {
             ReportLog.w(TAG, "MicroG-RE whitelist result not shown", error);

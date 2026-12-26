@@ -119,13 +119,13 @@ public final class HomeWorkShortcuts {
 
     private static String homeLabel() {
         String label = homeLabel;
-        if (label == null) homeLabel = label = mapsString("HOME_LOCATION", "บ้าน", "Home");
+        if (label == null) homeLabel = label = mapsString("HOME_LOCATION", "บ้าน", AppLanguage.es("Home", "Casa"));
         return label;
     }
 
     private static String workLabel() {
         String label = workLabel;
-        if (label == null) workLabel = label = mapsString("WORK_LOCATION", "ที่ทำงาน", "Work");
+        if (label == null) workLabel = label = mapsString("WORK_LOCATION", "ที่ทำงาน", AppLanguage.es("Work", "Trabajo"));
         return label;
     }
 

@@ -162,7 +162,7 @@ public final class MicroGNotice {
     }
 
     static String title(boolean thai) {
-        return thai ? "Morphe MicroG รุ่นนี้มีปัญหา" : "This Morphe MicroG has a problem";
+        return thai ? "Morphe MicroG รุ่นนี้มีปัญหา" : AppLanguage.es("This Morphe MicroG has a problem", "Esta versión de Morphe MicroG tiene un problema");
     }
 
     /** The dialog's text: the note (or a plain one), then the version to use and the link. */
@@ -171,9 +171,9 @@ public final class MicroGNotice {
         if (note == null) note = thai ? s.microgNoteEn : s.microgNoteTh;
         StringBuilder text = new StringBuilder(note != null ? note : thai
                 ? "Morphe MicroG " + version + " ทำให้ Maps ทำงานไม่ปกติ"
-                : "Morphe MicroG " + version + " keeps Maps from working properly.");
+                : "Morphe MicroG " + version + AppLanguage.es(" keeps Maps from working properly.", " impide que Maps funcione correctamente."));
         if (s.microgUse != null) {
-            text.append("\n\n").append(thai ? "ให้ใช้ Morphe MicroG " + s.microgUse + " แทน" : "Use Morphe MicroG " + s.microgUse + " instead.");
+            text.append("\n\n").append(thai ? "ให้ใช้ Morphe MicroG " + s.microgUse + " แทน" : AppLanguage.es("Use Morphe MicroG ", "Utiliza Morphe MicroG ") + s.microgUse + AppLanguage.es(" instead.", " en su lugar."));
         }
         if (s.microgUrl != null) text.append("\n").append(s.microgUrl);
         return text.toString();
@@ -181,8 +181,8 @@ public final class MicroGNotice {
 
     /** Send to car's line for the problem. */
     static String fixLine(UpdateCheck.State s, String version, boolean thai) {
-        return (thai ? "Morphe MicroG " + version + " มีปัญหากับ Maps" : "Morphe MicroG " + version + " has a problem with Maps")
-                + (s.microgUse == null ? "" : thai ? " ให้ใช้ " + s.microgUse + " แทน" : ". Use " + s.microgUse + " instead.");
+        return (thai ? "Morphe MicroG " + version + " มีปัญหากับ Maps" : "Morphe MicroG " + version + AppLanguage.es(" has a problem with Maps", " tiene un problema con Maps"))
+                + (s.microgUse == null ? "" : thai ? " ให้ใช้ " + s.microgUse + " แทน" : AppLanguage.es(". Use ", ". Utiliza ") + s.microgUse + AppLanguage.es(" instead.", " en su lugar."));
     }
 
     /** For the problem report (provider.microg_notice). */
@@ -282,7 +282,7 @@ public final class MicroGNotice {
                 Dialog dialog = new M3.Builder(activity)
                         .setTitle(title)
                         .setMessage(message)
-                        .setPositiveButton(thai ? "ตกลง" : "OK", null)
+                        .setPositiveButton(thai ? "ตกลง" : AppLanguage.es("OK", "Aceptar"), null)
                         .setCancelable(true)
                         .create();
                 Utils.showDialog(activity, dialog, true, shown -> markShown(app, key, version));

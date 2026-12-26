@@ -73,12 +73,12 @@ public final class MicroG {
                     .setTitle(missingTitle(old, thai))
                     .setMessage(missingText(old, BydBatteryPatch.isByd(), thai))
                     .setCancelable(false)
-                    .setPositiveButton(thai ? "ปิด" : "Close", (dialog, which) -> closed.run());
+                    .setPositiveButton(thai ? "ปิด" : AppLanguage.es("Close", "Cerrar"), (dialog, which) -> closed.run());
             Intent page = new Intent(Intent.ACTION_VIEW, Uri.parse(PAGE)).addCategory(Intent.CATEGORY_BROWSABLE)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (ReportPatch.hasBrowser(host, page)) {
-                builder.setNeutralButton(thai ? "เปิดในเบราว์เซอร์" : "Open in browser", (dialog, which) -> {
-                    ReportPatch.openLink(host, page, (thai ? "เปิดเบราว์เซอร์ไม่ได้ โหลดได้ที่ " : "No browser opened it. Download: ") + address());
+                builder.setNeutralButton(thai ? "เปิดในเบราว์เซอร์" : AppLanguage.es("Open in browser", "Abrir en el navegador"), (dialog, which) -> {
+                    ReportPatch.openLink(host, page, (thai ? "เปิดเบราว์เซอร์ไม่ได้ โหลดได้ที่ " : AppLanguage.es("No browser opened it. Download: ", "No se ha abierto ningún navegador. Descarga: ")) + address());
                     closed.run();
                 });
             }
@@ -98,8 +98,8 @@ public final class MicroG {
      * Morphe MicroG copies accounts only from an app with its own signing key. Plain Java, as {@link #missingText}.
      */
     static String missingTitle(String old, boolean thai) {
-        if (old == null) return thai ? "ยังไม่ได้ติดตั้ง Morphe MicroG" : "Morphe MicroG is not installed";
-        return thai ? "ต้องใช้ MicroG ตัวใหม่" : "Maps needs the new MicroG";
+        if (old == null) return thai ? "ยังไม่ได้ติดตั้ง Morphe MicroG" : AppLanguage.es("Morphe MicroG is not installed", "Morphe MicroG no está instalado");
+        return thai ? "ต้องใช้ MicroG ตัวใหม่" : AppLanguage.es("Maps needs the new MicroG", "Maps necesita el nuevo MicroG");
     }
 
     /** The README's steps for Morphe MicroG, in the same order. */
@@ -119,15 +119,15 @@ public final class MicroG {
         };
         StringBuilder text = new StringBuilder(old == null
                 ? (thai ? "Maps ใช้บัญชี Google และตำแหน่งผ่าน Morphe MicroG"
-                        : "Maps gets your Google account and location through Morphe MicroG.")
+                        : AppLanguage.es("Maps gets your Google account and location through Morphe MicroG.", "Maps recibe tu cuenta de Google y tu ubicación a través de Morphe MicroG."))
                 : (thai ? "Maps รุ่นนี้ใช้ Morphe MicroG ซึ่งเป็นคนละแอปกับ MicroG-RE " + old + " ที่มีอยู่"
-                        : "This version of Maps uses Morphe MicroG, a separate app from the MicroG-RE " + old + " you have."));
+                        : AppLanguage.es("This version of Maps uses Morphe MicroG, a separate app from the MicroG-RE ", "Esta versión de Maps utiliza Morphe MicroG, una app distinta de MicroG-RE ") + old + AppLanguage.es(" you have.", " que tienes.")));
         text.append('\n');
         int number = 0;
         for (String step : steps) {
             if (step != null) text.append('\n').append(++number).append(". ").append(step);
         }
-        return text.append("\n\n").append(thai ? "โหลดได้ที่ " : "Download: ").append(address()).toString();
+        return text.append("\n\n").append(thai ? "โหลดได้ที่ " : AppLanguage.es("Download: ", "Descargar: ")).append(address()).toString();
     }
 
     // Another MicroG than before.

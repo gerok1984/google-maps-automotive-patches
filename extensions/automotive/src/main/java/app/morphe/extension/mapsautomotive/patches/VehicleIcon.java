@@ -94,10 +94,10 @@ public final class VehicleIcon {
         String label(boolean thai) {
             if (own != null) return own.label(thai);
             switch (icon) {
-                case CAR: return thai ? "รถเก๋ง" : "Car";
+                case CAR: return thai ? "รถเก๋ง" : AppLanguage.es("Car", "Coche");
                 case SUV: return "SUV";
-                case TRUCK: return thai ? "รถกระบะ" : "Truck";
-                default: return thai ? "ลูกศร" : "Arrow";
+                case TRUCK: return thai ? "รถกระบะ" : AppLanguage.es("Truck", "Camioneta");
+                default: return thai ? "ลูกศร" : AppLanguage.es("Arrow", "Flecha");
             }
         }
 
@@ -283,14 +283,14 @@ public final class VehicleIcon {
 
     /** Injection point: the row title. */
     public static String getSettingsTitle(Context context) {
-        return UiDensityPatch.isThai(context) ? "ไอคอนรถ" : "Vehicle icon";
+        return UiDensityPatch.isThai(context) ? "ไอคอนรถ" : AppLanguage.es("Vehicle icon", "Icono del vehículo");
     }
 
     /** Injection point: the row subtitle, the current choice. */
     public static String getSettingsSummary(Context context) {
         boolean thai = UiDensityPatch.isThai(context);
         if (!SafeMode.on(context, SafeMode.VEHICLE_ICON)) {
-            return (thai ? "ลูกศรชั่วคราว (เปิดคืนใน " : "Arrow for now (back on in ") + ReportPatch.reportPlace(context, thai) + ")";
+            return (thai ? "ลูกศรชั่วคราว (เปิดคืนใน " : AppLanguage.es("Arrow for now (back on in ", "Flecha temporalmente (reactivar en ")) + ReportPatch.reportPlace(context, thai) + ")";
         }
         return choice(context).label(thai);
     }
@@ -359,15 +359,15 @@ public final class VehicleIcon {
         for (int i = 0; i < labels.length; i++) labels[i] = choices.get(i).label(thai);
         int selected = index(choices, choice(host));
         String message = !VehicleModels.hasServer()
-                ? (thai ? "ไอคอนโหลดจาก Google ครั้งเดียว (ไม่เกิน 0.3 MB)" : "An icon is downloaded from Google once (up to 0.3 MB).")
+                ? (thai ? "ไอคอนโหลดจาก Google ครั้งเดียว (ไม่เกิน 0.3 MB)" : AppLanguage.es("An icon is downloaded from Google once (up to 0.3 MB).", "El icono se descarga de Google una sola vez (hasta 0,3 MB)."))
                 : (thai ? "ไอคอนที่เลือกโหลดครั้งเดียว (ไม่เกิน 0.3 MB) รถเก๋ง SUV และรถกระบะมาจาก Google รถรุ่นอื่นมาจากเซิร์ฟเวอร์ของ Maps Car"
-                : "The icon you choose is downloaded once (up to 0.3 MB). Car, SUV and Truck come from Google, other cars from the Maps Car server.");
+                : AppLanguage.es("The icon you choose is downloaded once (up to 0.3 MB). Car, SUV and Truck come from Google, other cars from the Maps Car server.", "El icono elegido se descarga una sola vez (hasta 0,3 MB). Coche, SUV y camioneta provienen de Google; los demás, del servidor de Maps Car."));
         message += thai ? " ระหว่างโหลดจะเห็นไอคอนเดิมก่อน ถ้าแสดงไอคอนไม่ได้จะเห็นลูกศร"
-                : " Until then you see the one you have now. If an icon can't be shown, you see the arrow.";
-        if (Boolean.TRUE.equals(asking)) message += thai ? "\n\nกำลังหารถรุ่นอื่น…" : "\n\nLooking for other cars…";
+                : AppLanguage.es(" Until then you see the one you have now. If an icon can't be shown, you see the arrow.", " Hasta entonces verás el icono actual. Si no puede mostrarse, aparecerá la flecha.");
+        if (Boolean.TRUE.equals(asking)) message += thai ? "\n\nกำลังหารถรุ่นอื่น…" : AppLanguage.es("\n\nLooking for other cars…", "\n\nBuscando otros coches…");
         if (Boolean.FALSE.equals(asking)) {
             message += thai ? "\n\nยังโหลดรายชื่อรถรุ่นอื่นไม่ได้ เช็กอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่"
-                    : "\n\nOther cars can't be listed now. Check the internet, then open this again.";
+                    : AppLanguage.es("\n\nOther cars can't be listed now. Check the internet, then open this again.", "\n\nNo se pueden mostrar otros coches ahora. Comprueba internet y vuelve a abrir esta pantalla.");
         }
         return new M3.Builder(host)
                 .setTitle(getSettingsTitle(host))
@@ -376,7 +376,7 @@ public final class VehicleIcon {
                     dialog.dismiss();
                     if (which != selected) choose(host, choices.get(which), container, subtitle);
                 })
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
     }
 

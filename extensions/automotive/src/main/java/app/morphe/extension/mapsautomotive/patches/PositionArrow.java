@@ -58,21 +58,21 @@ public final class PositionArrow {
     /** Why [feature] cannot switch here, or null. */
     private static String unavailable(Context context, String feature, boolean thai) {
         if (!SafeMode.on(context, feature)) {
-            return (thai ? "ปิดชั่วคราว (เปิดคืนใน " : "Off for now (back on in ") + ReportPatch.reportPlace(context, thai) + ")";
+            return (thai ? "ปิดชั่วคราว (เปิดคืนใน " : AppLanguage.es("Off for now (back on in ", "Desactivado temporalmente (reactivar en ")) + ReportPatch.reportPlace(context, thai) + ")";
         }
         if (SafeMode.LOCATION_KEEPER.equals(feature) && Build.VERSION.SDK_INT != ANDROID_10) {
-            return thai ? "ใช้ได้เฉพาะ Android 10" : "Android 10 only";
+            return thai ? "ใช้ได้เฉพาะ Android 10" : AppLanguage.es("Android 10 only", "Solo Android 10");
         }
         return null;
     }
 
     private static String title(String feature, boolean thai) {
         switch (feature) {
-            case SafeMode.SMOOTH_ARROW: return thai ? "ลูกศรไม่กระตุกถอยหลัง" : "Smooth arrow";
-            case SafeMode.TUNNEL_ARROW: return thai ? "ลูกศรปกติในอุโมงค์" : "Normal arrow in tunnels";
-            case SafeMode.TUNNEL_RHYTHM: return thai ? "ตำแหน่งทุกวินาทีในอุโมงค์" : "A position every second in tunnels";
-            case SafeMode.PIPELINE_PRIORITY: return thai ? "ให้ตำแหน่งได้ CPU ก่อน" : "Position first on a busy head unit";
-            default: return thai ? "ตำแหน่งเมื่อแอปอื่นบัง Maps" : "Location while another app covers Maps";
+            case SafeMode.SMOOTH_ARROW: return thai ? "ลูกศรไม่กระตุกถอยหลัง" : AppLanguage.es("Smooth arrow", "Flecha suave");
+            case SafeMode.TUNNEL_ARROW: return thai ? "ลูกศรปกติในอุโมงค์" : AppLanguage.es("Normal arrow in tunnels", "Flecha normal en túneles");
+            case SafeMode.TUNNEL_RHYTHM: return thai ? "ตำแหน่งทุกวินาทีในอุโมงค์" : AppLanguage.es("A position every second in tunnels", "Una posición por segundo en túneles");
+            case SafeMode.PIPELINE_PRIORITY: return thai ? "ให้ตำแหน่งได้ CPU ก่อน" : AppLanguage.es("Position first on a busy head unit", "Priorizar posición con el sistema ocupado");
+            default: return thai ? "ตำแหน่งเมื่อแอปอื่นบัง Maps" : AppLanguage.es("Location while another app covers Maps", "Ubicación mientras otra app cubre Maps");
         }
     }
 
@@ -80,18 +80,18 @@ public final class PositionArrow {
         switch (feature) {
             case SafeMode.SMOOTH_ARROW:
                 return thai ? "ลูกศรวิ่งตามรถ ไม่เด้งถอยหลังตอนขับหรือตอนหยุด"
-                        : "The arrow follows the car without jumping back while driving or stopping";
+                        : AppLanguage.es("The arrow follows the car without jumping back while driving or stopping", "La flecha sigue al coche sin saltar hacia atrás al conducir o detenerse");
             case SafeMode.TUNNEL_ARROW:
                 return thai ? "เมื่อ Maps ได้ความเร็วจากรถ ลูกศรไม่เป็นสีเทาและไม่ขึ้นค้นหา GPS นานสูงสุด 3 นาที"
-                        : "While Maps gets the car's speed: no grey arrow or GPS search, for up to 3 minutes";
+                        : AppLanguage.es("While Maps gets the car's speed: no grey arrow or GPS search, for up to 3 minutes", "Mientras Maps recibe la velocidad del coche: sin flecha gris ni búsqueda de GPS durante hasta 3 minutos");
             case SafeMode.TUNNEL_RHYTHM:
-                return thai ? "เมื่อไม่มี GPS ลูกศรขยับถี่เท่าตอนมี GPS" : "Without GPS the arrow moves as often as with GPS";
+                return thai ? "เมื่อไม่มี GPS ลูกศรขยับถี่เท่าตอนมี GPS" : AppLanguage.es("Without GPS the arrow moves as often as with GPS", "Sin GPS la flecha se mueve con la misma frecuencia que con GPS");
             case SafeMode.PIPELINE_PRIORITY:
                 return thai ? "ลูกศรไม่ช้ากว่ารถเมื่อแอปอื่นใช้เครื่องหนัก มีผลเมื่อเปิด Maps ครั้งถัดไป"
-                        : "The arrow keeps up while another app keeps the head unit busy. Applies the next time Maps starts";
+                        : AppLanguage.es("The arrow keeps up while another app keeps the head unit busy. Applies the next time Maps starts", "La flecha mantiene el ritmo si otra app ocupa el sistema. Se aplica al próximo inicio de Maps");
             default:
                 return thai ? "GPS ทำงานต่อระหว่างนำทาง หรือเมื่อ Maps อยู่ในกรอบของ launcher"
-                        : "GPS keeps working during guidance, or with Maps in a launcher's frame";
+                        : AppLanguage.es("GPS keeps working during guidance, or with Maps in a launcher's frame", "El GPS sigue funcionando durante la navegación o con Maps en un marco del lanzador");
         }
     }
 
@@ -99,7 +99,7 @@ public final class PositionArrow {
 
     /** Injection point: the row title. */
     public static String getSettingsTitle(Context context) {
-        return UiDensityPatch.isThai(context) ? "ตำแหน่งและลูกศร" : "Position and arrow";
+        return UiDensityPatch.isThai(context) ? "ตำแหน่งและลูกศร" : AppLanguage.es("Position and arrow", "Posición y flecha");
     }
 
     /** Injection point: the row subtitle, how many of the switches are on. */
@@ -114,7 +114,7 @@ public final class PositionArrow {
         for (String feature : features) {
             if (unavailable(context, feature, thai) == null && chosen(context, feature)) on++;
         }
-        return thai ? "เปิด " + on + " จาก " + features.size() : on + " of " + features.size() + " on";
+        return thai ? "เปิด " + on + " จาก " + features.size() : on + AppLanguage.es(" of ", " de ") + features.size() + AppLanguage.es(" on", " activados");
     }
 
     /** Injection point: the row's click action. */
@@ -143,7 +143,7 @@ public final class PositionArrow {
         root.addView(content);
         for (String feature : included()) content.addView(switchRow(host, themed, colors, feature, thai));
         builder.setView(root)
-                .setPositiveButton(thai ? "ปิดหน้าต่าง" : "Close", null)
+                .setPositiveButton(thai ? "ปิดหน้าต่าง" : AppLanguage.es("Close", "Cerrar"), null)
                 .setOnDismissListener(dialog -> {
                     TextView row = findText(container != null ? container : host.getWindow().getDecorView(), before);
                     if (row != null) row.setText(summary(host, thai));

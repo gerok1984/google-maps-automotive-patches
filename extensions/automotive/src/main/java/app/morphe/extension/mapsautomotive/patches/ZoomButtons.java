@@ -132,22 +132,22 @@ public final class ZoomButtons {
 
     /** Injection point: the row title. */
     public static String getSettingsTitle(Context context) {
-        return UiDensityPatch.isThai(context) ? "ปุ่มซูม" : "Zoom buttons";
+        return UiDensityPatch.isThai(context) ? "ปุ่มซูม" : AppLanguage.es("Zoom buttons", "Botones de zoom");
     }
 
     /** Injection point: the row subtitle, the current choice. */
     public static String getSettingsSummary(Context context) {
         boolean thai = UiDensityPatch.isThai(context);
         if (!SafeMode.on(context, SafeMode.ZOOM_BUTTONS)) {
-            return (thai ? "แสดงชั่วคราว (เปิดคืนใน " : "Shown for now (back on in ") + ReportPatch.reportPlace(context, thai) + ")";
+            return (thai ? "แสดงชั่วคราว (เปิดคืนใน " : AppLanguage.es("Shown for now (back on in ", "Visibles temporalmente (reactivar en ")) + ReportPatch.reportPlace(context, thai) + ")";
         }
         return label(chosen(context), cardEdge(context), thai);
     }
 
     private static String label(boolean shown, boolean edge, boolean thai) {
-        if (shown) return thai ? "แสดง" : "Shown";
-        if (edge) return thai ? "ซ่อน และเลื่อนการ์ดเวลาถึงไปชิดขอบ" : "Hidden, with the arrival time card at the edge";
-        return thai ? "ซ่อน" : "Hidden";
+        if (shown) return thai ? "แสดง" : AppLanguage.es("Shown", "Visibles");
+        if (edge) return thai ? "ซ่อน และเลื่อนการ์ดเวลาถึงไปชิดขอบ" : AppLanguage.es("Hidden, with the arrival time card at the edge", "Ocultos, con la tarjeta de llegada en el borde");
+        return thai ? "ซ่อน" : AppLanguage.es("Hidden", "Ocultos");
     }
 
     /** Injection point: the row's click action. */
@@ -170,12 +170,12 @@ public final class ZoomButtons {
         String[] labels = {label(false, true, thai), label(false, false, thai), label(true, false, thai)};
         new M3.Builder(host)
                 .setTitle(getSettingsTitle(host))
-                .setMessage(thai ? "ใช้สองนิ้วซูมแผนที่ได้เสมอ" : "Two fingers always zoom the map.")
+                .setMessage(thai ? "ใช้สองนิ้วซูมแผนที่ได้เสมอ" : AppLanguage.es("Two fingers always zoom the map.", "Siempre puedes ampliar o reducir el mapa con dos dedos."))
                 .setSingleChoiceItems(labels, current, (dialog, which) -> {
                     dialog.dismiss();
                     if (which != current) choose(host, which == 2, which == 0, container, subtitle);
                 })
-                .setNegativeButton(thai ? "ยกเลิก" : "Cancel", null)
+                .setNegativeButton(thai ? "ยกเลิก" : AppLanguage.es("Cancel", "Cancelar"), null)
                 .show();
     }
 
