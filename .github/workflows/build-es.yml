@@ -1,0 +1,37 @@
+name: Compilar parches de Maps en castellano
+on:
+  push:
+    branches: [v0.3.0-es]
+    paths:
+      - '.github/workflows/build-es.yml'
+      - 'extensions/**'
+      - 'patches/**'
+      - 'gradle/**'
+      - '*.kts'
+      - 'gradle.properties'
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Preparar Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Compilar
+        run: |
+          bash gradlew --no-daemon --console=plain :patches:generatePatchesList buildAndroid
+      - uses: actions/upload-artifact@v4
+        with:
+          name: maps-automotive-patches-0.3.0-es
+          path: patches/build/libs/*.mpp
+          if-no-files-found: error
